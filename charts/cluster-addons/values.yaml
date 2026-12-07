@@ -57,7 +57,7 @@ csi:
     chart:
       repo: https://ceph.github.io/csi-charts
       name: ceph-csi-cephfs
-      version: 3.18.1
+      version: 3.18.2
     release:
       namespace: csi-ceph-system
       values: {}
@@ -67,7 +67,7 @@ csi:
     chart:
       repo: https://kubernetes-csi.github.io/csi-driver-nfs
       name: csi-driver-nfs
-      version: 4.13.4
+      version: 4.13.6
     release:
       namespace: csi-nfs
     values: {}
@@ -105,7 +105,7 @@ openstack:
     chart:
       repo: https://kubernetes.github.io/cloud-provider-openstack
       name: openstack-cinder-csi
-      version: 2.36.5
+      version: 2.37.1
     values:
       csi:
         plugin:
@@ -196,7 +196,7 @@ reloader:
   chart:
     repo: https://stakater.github.io/stakater-charts
     name: reloader
-    version: 2.2.18
+    version: 2.2.21
   release:
     # Deploy to the same namespace as OpenStack services
     namespace: openstack-system
@@ -256,7 +256,7 @@ ingress:
     chart:
       repo: https://traefik.github.io/charts
       name: traefik
-      version: 41.5.0
+      version: 43.0.0
     release:
       namespace: traefik
       values: {}
@@ -274,7 +274,7 @@ monitoring:
     chart:
       repo: https://prometheus-community.github.io/helm-charts
       name: kube-prometheus-stack
-      version: 92.3.0
+      version: 94.3.0
     release:
       namespace: monitoring-system
       values:
@@ -476,7 +476,7 @@ monitoring:
     chart:
       repo: https://prometheus-community.github.io/helm-charts
       name: prometheus-blackbox-exporter
-      version: 11.20.0
+      version: 12.0.0
     release:
       namespace: monitoring-system
       values: {}
@@ -500,7 +500,7 @@ nodeFeatureDiscovery:
   chart:
     repo: https://kubernetes-sigs.github.io/node-feature-discovery/charts
     name: node-feature-discovery
-    version: 0.19.0
+    version: 0.20.1
   release:
     namespace: node-feature-discovery
     values: {}
@@ -515,7 +515,7 @@ nvidiaGPUOperator:
   chart:
     repo: https://helm.ngc.nvidia.com/nvidia
     name: gpu-operator
-    version: v26.7.0
+    version: v26.7.3
   release:
     namespace: gpu-operator
     values:
@@ -541,7 +541,7 @@ intelDevicePlugin:
     chart:
       repo: https://intel.github.io/helm-charts
       name: intel-device-plugins-operator
-      version: 0.37.1
+      version: 0.37.2
     release:
       namespace: intel
       values:
@@ -559,7 +559,7 @@ intelDevicePlugin:
     chart:
       repo: https://intel.github.io/helm-charts
       name: intel-device-plugins-gpu
-      version: 0.37.1
+      version: 0.37.2
     release:
       namespace: intel
       values:
@@ -600,7 +600,7 @@ mellanoxNetworkOperator:
   chart:
     repo: https://helm.ngc.nvidia.com/nvidia
     name: network-operator
-    version: 26.7.0
+    version: 26.10.0
   release:
     namespace: network-operator
     values: {}
@@ -623,7 +623,7 @@ headlamp:
   chart:
     repo: https://kubernetes-sigs.github.io/headlamp
     name: headlamp
-    version: 0.45.0
+    version: 0.46.0
   release:
     namespace: headlamp
     values: {}
