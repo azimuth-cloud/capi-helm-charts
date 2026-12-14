@@ -1,0 +1,13 @@
+{{- if .Values.controlPlane.managedServerGroup.enabled }}
+apiVersion: openstack.k-orc.cloud/v1alpha1
+kind: ServerGroup
+metadata:
+  name: {{ include "openstack-cluster.componentName" (list . "control-plane") }}
+  labels: {{ include "openstack-cluster.componentLabels" (list . "control-plane") | nindent 4 }}
+spec:
+  resource:
+    policy: {{ .Values.controlPlane.managedServerGroup.affinityPolicy }}
+  cloudsCredentialsRef:
+    secretName: {{ include "openstack-cluster.cloudCredentialsSecretName" . }}
+    cloudName: openstack
+{{- end }}
