@@ -72,7 +72,21 @@ ignition:
                     sum: {{ $checksum.sum }}
             mode: 0644
         {{- end }}
+          # The GPU operator's toolkit installs to /usr/local/nvidia, but /usr is read-only.
+          # This directory sysext links it to writable /opt/nvidia.
+          - path: /etc/extensions/nvidia-toolkit/usr/lib/extension-release.d/extension-release.nvidia-toolkit
+            contents:
+              inline: |
+                ID=flatcar
+                SYSEXT_LEVEL=1.0
+            mode: 0644
+        directories:
+          - path: /opt/nvidia
+            mode: 0755
         links:
+          - path: /etc/extensions/nvidia-toolkit/usr/local/nvidia
+            target: /opt/nvidia
+            hard: false
         {{- range $name, $sysext := $sysexts }}
           - target: /opt/extensions/{{ $name }}/{{ $name }}.raw
             path: /etc/extensions/{{ $name }}.raw
