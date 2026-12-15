@@ -72,6 +72,16 @@ ignition:
                     sum: {{ $checksum.sum }}
             mode: 0644
         {{- end }}
+        {{- with ($ctx.Values.flatcar | default dict).officialSysexts }}
+          # Official Flatcar sysexts, downloaded from the Flatcar release server at boot
+          - path: /etc/flatcar/enabled-sysext.conf
+            contents:
+              inline: |
+                {{- range . }}
+                {{ . }}
+                {{- end }}
+            mode: 0644
+        {{- end }}
           - path: /etc/containerd/config.toml
             contents:
               inline: |
