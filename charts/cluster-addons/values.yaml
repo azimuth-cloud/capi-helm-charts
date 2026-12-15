@@ -263,7 +263,7 @@ ingress:
     chart:
       repo: https://traefik.github.io/charts
       name: traefik
-      version: 43.0.0
+      version: 43.3.0
     release:
       namespace: traefik
       values: {}
@@ -281,7 +281,7 @@ monitoring:
     chart:
       repo: https://prometheus-community.github.io/helm-charts
       name: kube-prometheus-stack
-      version: 94.3.0
+      version: 96.2.2
     release:
       namespace: monitoring-system
       values:
@@ -483,7 +483,7 @@ monitoring:
     chart:
       repo: https://prometheus-community.github.io/helm-charts
       name: prometheus-blackbox-exporter
-      version: 12.0.0
+      version: 12.1.1
     release:
       namespace: monitoring-system
       values: {}
@@ -548,7 +548,7 @@ intelDevicePlugin:
     chart:
       repo: https://intel.github.io/helm-charts
       name: intel-device-plugins-operator
-      version: 0.37.2
+      version: 0.37.3
     release:
       namespace: intel
       values:
@@ -566,7 +566,7 @@ intelDevicePlugin:
     chart:
       repo: https://intel.github.io/helm-charts
       name: intel-device-plugins-gpu
-      version: 0.37.2
+      version: 0.37.3
     release:
       namespace: intel
       values:
@@ -607,7 +607,7 @@ mellanoxNetworkOperator:
   chart:
     repo: https://helm.ngc.nvidia.com/nvidia
     name: network-operator
-    version: 26.10.0
+    version: 26.10.1
   release:
     namespace: network-operator
     values: {}

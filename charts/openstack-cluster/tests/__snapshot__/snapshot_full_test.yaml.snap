@@ -625,7 +625,7 @@ templated manifests should match snapshot:
       chart:
         name: intel-device-plugins-gpu
         repo: https://intel.github.io/helm-charts
-        version: 0.37.2
+        version: 0.37.3
       clusterName: RELEASE-NAME
       releaseName: intel-device-plugin-gpu
       targetNamespace: intel
@@ -798,7 +798,7 @@ templated manifests should match snapshot:
       chart:
         name: intel-device-plugins-operator
         repo: https://intel.github.io/helm-charts
-        version: 0.37.2
+        version: 0.37.3
       clusterName: RELEASE-NAME
       releaseName: intel-device-plugin-operator
       targetNamespace: intel
@@ -865,7 +865,7 @@ templated manifests should match snapshot:
       chart:
         name: network-operator
         repo: https://helm.ngc.nvidia.com/nvidia
-        version: 26.10.0
+        version: 26.10.1
       clusterName: RELEASE-NAME
       releaseName: mellanox-network-operator
       targetNamespace: network-operator
@@ -989,7 +989,7 @@ templated manifests should match snapshot:
       chart:
         name: prometheus-blackbox-exporter
         repo: https://prometheus-community.github.io/helm-charts
-        version: 12.0.0
+        version: 12.1.1
       clusterName: RELEASE-NAME
       releaseName: prometheus-blackbox-exporter
       targetNamespace: monitoring-system
@@ -1189,7 +1189,7 @@ templated manifests should match snapshot:
       chart:
         name: kube-prometheus-stack
         repo: https://prometheus-community.github.io/helm-charts
-        version: 94.3.0
+        version: 96.2.2
       clusterName: RELEASE-NAME
       lifecycleHooks:
         postDelete:
@@ -2020,7 +2020,7 @@ templated manifests should match snapshot:
       chart:
         name: traefik
         repo: https://traefik.github.io/charts
-        version: 43.0.0
+        version: 43.3.0
       clusterName: RELEASE-NAME
       releaseName: traefik
       targetNamespace: traefik
