@@ -1,11 +1,11 @@
 docker.io:
   images:
     grafana/grafana:
-    - 13.3.2-distroless
+    - 13.4.0-distroless
 ghcr.io:
   images:
     jkroepke/kube-webhook-certgen:
-    - 1.11.1
+    - 1.11.2
 quay.io:
   images:
     kiwigrid/k8s-sidecar:
@@ -13,12 +13,12 @@ quay.io:
     prometheus-operator/prometheus-operator:
     - v0.95.2
     prometheus/alertmanager:
-    - v0.35.1
+    - v0.35.1-distroless
     prometheus/node-exporter:
     - v1.13.1-distroless
     prometheus/prometheus:
-    - v3.16.0-distroless
+    - v3.17.0-distroless
 registry.k8s.io:
   images:
     kube-state-metrics/kube-state-metrics:
-    - v2.20.0
+    - v2.21.0
