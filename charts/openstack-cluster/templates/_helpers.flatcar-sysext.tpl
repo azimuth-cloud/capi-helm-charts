@@ -72,6 +72,15 @@ ignition:
                     sum: {{ $checksum.sum }}
             mode: 0644
         {{- end }}
+          - path: /etc/containerd/config.toml
+            contents:
+              inline: |
+                version = 3
+                imports = ["/etc/containerd/conf.d/*.toml"]
+                oom_score = -999
+                [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc.options]
+                  SystemdCgroup = true
+            mode: 0644
           # The GPU operator's toolkit installs to /usr/local/nvidia, but /usr is read-only.
           # This directory sysext links it to writable /opt/nvidia.
           - path: /var/lib/extensions/nvidia-toolkit/usr/lib/extension-release.d/extension-release.nvidia-toolkit
@@ -114,6 +123,12 @@ ignition:
           enabled: false
 
         # Kubernetes-focused units
+        - name: containerd.service
+          dropins:
+          - name: 10-config.conf
+            contents: |
+              [Service]
+              Environment=CONTAINERD_CONFIG=/etc/containerd/config.toml
         # this service must not run if no key has been provided by openstack, it retries
         # forever causing a mount error in the kernel log.
         # sshkeys.service (baked into flatcar) starts this unit directly via `systemctl start`
