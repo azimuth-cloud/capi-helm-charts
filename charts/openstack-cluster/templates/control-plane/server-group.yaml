@@ -7,7 +7,7 @@ metadata:
 spec:
   resource:
     policy: {{ .Values.controlPlane.managedServerGroup.affinityPolicy }}
-  cloudsCredentialsRef:
+  cloudCredentialsRef:
     secretName: {{ include "openstack-cluster.cloudCredentialsSecretName" . }}
     cloudName: openstack
 {{- end }}
