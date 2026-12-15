@@ -76,7 +76,7 @@ template:
     {{- else if $nodeGroup.managedServerGroup.enabled }}
     serverGroup:
       filter:
-        name: {{ include "openstack-cluster.componentName" (list $ $nodeGroup.name) }}
+        name: {{ include "openstack-cluster.componentName" (list $ctx $nodeGroup.name) }}
     {{- end }}
     {{- with mergeOverwrite $ctx.Values.machineMetadata $nodeGroup.machineMetadata }}
     serverMetadata:

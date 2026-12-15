@@ -14,7 +14,7 @@ spec:
   resource:
     policy: {{ $nodeGroup.managedServerGroup.affinityPolicy }}
   cloudCredentialsRef:
-    secretName: {{ include "openstack-cluster.cloudCredentialsSecretName" . }}
+    secretName: {{ include "openstack-cluster.cloudCredentialsSecretName" $ }}
     cloudName: openstack
 {{- end }}
 {{- end }}
