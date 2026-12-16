@@ -415,10 +415,10 @@ controlPlane:
       unhealthyConditions:
         - type: Ready
           status: Unknown
-          timeout: 5m0s
+          timeout: 15m0s
         - type: Ready
           status: "False"
-          timeout: 5m0s
+          timeout: 15m0s
 
 # Defaults for node groups
 # Each of these can be overridden in the specification for an individual node group
@@ -465,6 +465,14 @@ nodeGroupDefaults:
   # By default, nodes get the label "capi.stackhpc.com/node-group=<node group name>"
   nodeLabels:
     # my.company.org/label: value
+  # Taints to apply to the node objects in Kubernetes that correspond to machines in the node group
+  # Each entry must have a key and an effect (NoSchedule, PreferNoSchedule or NoExecute); value is optional
+  # Taints given here are combined with any taints in kubeadmConfigSpec.joinConfiguration.nodeRegistration.taints,
+  # with the entry from here winning when both specify the same key and effect
+  nodeTaints: []
+    # - key: my.company.org/reserved
+    #   value: "true"
+    #   effect: NoSchedule
   # Additional block devices for node groups machines
   # Options are the same as for controlPlane.additionalBlockDevices above
   additionalBlockDevices: {}
@@ -520,10 +528,10 @@ nodeGroupDefaults:
       unhealthyConditions:
         - type: Ready
           status: Unknown
-          timeout: 5m0s
+          timeout: 15m0s
         - type: Ready
           status: "False"
-          timeout: 5m0s
+          timeout: 15m0s
 
 # The worker node groups for the cluster
 nodeGroups:
@@ -534,6 +542,14 @@ nodeGroups:
     # The minimum and maximum number of machines in the node group if autoscale is true
     # machineCountMin: 3
     # machineCountMax: 3
+    # Optional Kubernetes node labels for machines in this group, merged over nodeGroupDefaults.nodeLabels
+    # nodeLabels:
+    #   my.company.org/workload: gpu
+    # Optional Kubernetes node taints for machines in this group, replacing nodeGroupDefaults.nodeTaints
+    # nodeTaints:
+    #   - key: my.company.org/reserved
+    #     value: "true"
+    #     effect: NoSchedule
 
 # Configuration for the cluster autoscaler
 autoscaler:
