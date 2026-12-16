@@ -1,4 +1,4 @@
-{{- if .Values.controlPlane.managedServerGroup.enabled }}
+{{- if and .Values.controlPlane.managedServerGroup .Values.controlPlane.managedServerGroup.enabled }}
 apiVersion: openstack.k-orc.cloud/v1alpha1
 kind: ServerGroup
 metadata:

@@ -1,7 +1,7 @@
 {{- range $nodeGroupOverrides := .Values.nodeGroups }}
 {{- /* mustMerge mutates its destination, so merge a copy of the overrides to keep .Values.nodeGroups pristine */}}
 {{- $nodeGroup := deepCopy $.Values.nodeGroupDefaults | mustMerge (deepCopy $nodeGroupOverrides) }}
-{{- if $nodeGroup.managedServerGroup.enabled }}
+{{- if and $nodeGroup.managedServerGroup $nodeGroup.managedServerGroup.enabled }}
 ---
 apiVersion: openstack.k-orc.cloud/v1alpha1
 kind: ServerGroup
