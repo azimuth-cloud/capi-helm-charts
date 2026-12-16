@@ -1002,7 +1002,30 @@ templated manifests should match snapshot:
                             function: sha512
                             sum: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
                     mode: 0644
+                  - path: /etc/containerd/config.toml
+                    contents:
+                      inline: |
+                        version = 3
+                        imports = ["/etc/containerd/conf.d/*.toml"]
+                        oom_score = -999
+                        [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc.options]
+                          SystemdCgroup = true
+                    mode: 0644
+                  # The GPU operator's toolkit installs to /usr/local/nvidia, but /usr is read-only.
+                  # This directory sysext links it to writable /opt/nvidia.
+                  - path: /var/lib/extensions/nvidia-toolkit/usr/lib/extension-release.d/extension-release.nvidia-toolkit
+                    contents:
+                      inline: |
+                        ID=flatcar
+                        SYSEXT_LEVEL=1.0
+                    mode: 0644
+                directories:
+                  - path: /opt/nvidia
+                    mode: 0755
                 links:
+                  - path: /var/lib/extensions/nvidia-toolkit/usr/local/nvidia
+                    target: /opt/nvidia
+                    hard: false
                   - target: /opt/extensions/containerd/containerd.raw
                     path: /etc/extensions/containerd.raw
                     hard: false
@@ -1031,6 +1054,12 @@ templated manifests should match snapshot:
                   enabled: false
 
                 # Kubernetes-focused units
+                - name: containerd.service
+                  dropins:
+                  - name: 10-config.conf
+                    contents: |
+                      [Service]
+                      Environment=CONTAINERD_CONFIG=/etc/containerd/config.toml
                 # this service must not run if no key has been provided by openstack, it retries
                 # forever causing a mount error in the kernel log.
                 # sshkeys.service (baked into flatcar) starts this unit directly via `systemctl start`
@@ -1062,12 +1091,14 @@ templated manifests should match snapshot:
           nodeRegistration:
             kubeletExtraArgs:
               cloud-provider: external
+              node-labels: nvidia.com/gpu.deploy.driver=false
               provider-id: openstack:///${COREOS_OPENSTACK_INSTANCE_UUID}
             name: ${COREOS_OPENSTACK_HOSTNAME}
         joinConfiguration:
           nodeRegistration:
             kubeletExtraArgs:
               cloud-provider: external
+              node-labels: nvidia.com/gpu.deploy.driver=false
               provider-id: openstack:///${COREOS_OPENSTACK_INSTANCE_UUID}
             name: ${COREOS_OPENSTACK_HOSTNAME}
         preKubeadmCommands:
@@ -1171,7 +1202,7 @@ templated manifests should match snapshot:
     kind: KubeadmConfigTemplate
     metadata:
       annotations:
-        capi.stackhpc.com/template-checksum: fa99283ffa783bfa8755df8ee2de2f08a8c1bb568fb4a597342eff582496902c
+        capi.stackhpc.com/template-checksum: 50e5bc9d171b38721b7d8a554b8573fe69f192a7ef06d82010af5c21452000d4
         helm.sh/resource-policy: keep
       labels:
         capi.stackhpc.com/cluster: RELEASE-NAME
@@ -1180,7 +1211,7 @@ templated manifests should match snapshot:
         capi.stackhpc.com/managed-by: Helm
         capi.stackhpc.com/node-group: group-1
         helm.sh/chart: openstack-cluster-0.1.0
-      name: RELEASE-NAME-group-1-fa99283f
+      name: RELEASE-NAME-group-1-50e5bc9d
     spec:
       template:
         spec:
@@ -1264,7 +1295,30 @@ templated manifests should match snapshot:
                               function: sha512
                               sum: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
                       mode: 0644
+                    - path: /etc/containerd/config.toml
+                      contents:
+                        inline: |
+                          version = 3
+                          imports = ["/etc/containerd/conf.d/*.toml"]
+                          oom_score = -999
+                          [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc.options]
+                            SystemdCgroup = true
+                      mode: 0644
+                    # The GPU operator's toolkit installs to /usr/local/nvidia, but /usr is read-only.
+                    # This directory sysext links it to writable /opt/nvidia.
+                    - path: /var/lib/extensions/nvidia-toolkit/usr/lib/extension-release.d/extension-release.nvidia-toolkit
+                      contents:
+                        inline: |
+                          ID=flatcar
+                          SYSEXT_LEVEL=1.0
+                      mode: 0644
+                  directories:
+                    - path: /opt/nvidia
+                      mode: 0755
                   links:
+                    - path: /var/lib/extensions/nvidia-toolkit/usr/local/nvidia
+                      target: /opt/nvidia
+                      hard: false
                     - target: /opt/extensions/containerd/containerd.raw
                       path: /etc/extensions/containerd.raw
                       hard: false
@@ -1293,6 +1347,12 @@ templated manifests should match snapshot:
                     enabled: false
 
                   # Kubernetes-focused units
+                  - name: containerd.service
+                    dropins:
+                    - name: 10-config.conf
+                      contents: |
+                        [Service]
+                        Environment=CONTAINERD_CONFIG=/etc/containerd/config.toml
                   # this service must not run if no key has been provided by openstack, it retries
                   # forever causing a mount error in the kernel log.
                   # sshkeys.service (baked into flatcar) starts this unit directly via `systemctl start`
@@ -1324,7 +1384,7 @@ templated manifests should match snapshot:
             nodeRegistration:
               kubeletExtraArgs:
                 cloud-provider: external
-                node-labels: capi.stackhpc.com/node-group=group-1
+                node-labels: capi.stackhpc.com/node-group=group-1,nvidia.com/gpu.deploy.driver=false
                 provider-id: openstack:///${COREOS_OPENSTACK_INSTANCE_UUID}
               name: ${COREOS_OPENSTACK_HOSTNAME}
           preKubeadmCommands:
@@ -1370,7 +1430,7 @@ templated manifests should match snapshot:
             configRef:
               apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
               kind: KubeadmConfigTemplate
-              name: RELEASE-NAME-group-1-fa99283f
+              name: RELEASE-NAME-group-1-50e5bc9d
           clusterName: RELEASE-NAME
           infrastructureRef:
             apiVersion: infrastructure.cluster.x-k8s.io/v1beta1

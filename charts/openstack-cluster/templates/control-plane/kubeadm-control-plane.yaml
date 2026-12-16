@@ -1,5 +1,10 @@
 {{- define "openstack-cluster.controlplane.kubeadmConfigSpec.nodeLabels" -}}
-{{- with .Values.controlPlane.nodeLabels }}
+{{- $defaultLabels := dict }}
+{{- if eq .Values.osDistro "flatcar-sysext" }}
+{{- /* Flatcar's nvidia.service provides the driver, stop the GPU operator deploying its own */}}
+{{- $_ := set $defaultLabels "nvidia.com/gpu.deploy.driver" "false" }}
+{{- end }}
+{{- with mergeOverwrite $defaultLabels (.Values.controlPlane.nodeLabels | default dict) }}
 initConfiguration: {{ include "openstack-cluster.nodeRegistration.nodeLabels" . | nindent 2 }}
 joinConfiguration: {{ include "openstack-cluster.nodeRegistration.nodeLabels" . | nindent 2 }}
 {{- end }}

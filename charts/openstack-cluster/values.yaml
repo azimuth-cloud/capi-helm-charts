@@ -251,6 +251,8 @@ flatcar:
     # containerd:
     #   url: "https://.../containerd-X.Y.Z-x86-64.raw"
     #   checksum: "sha512-..."
+  # Official Flatcar sysexts to enable.
+  officialSysexts: []
 
 # API server authentication/authorization webhook. Set this to
 # integrate into KubeadmControlPlane and KubeadmConfigTemplate

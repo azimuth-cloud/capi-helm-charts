@@ -72,7 +72,40 @@ ignition:
                     sum: {{ $checksum.sum }}
             mode: 0644
         {{- end }}
+        {{- with ($ctx.Values.flatcar | default dict).officialSysexts }}
+          # Official Flatcar sysexts, downloaded from the Flatcar release server at boot
+          - path: /etc/flatcar/enabled-sysext.conf
+            contents:
+              inline: |
+                {{- range . }}
+                {{ . }}
+                {{- end }}
+            mode: 0644
+        {{- end }}
+          - path: /etc/containerd/config.toml
+            contents:
+              inline: |
+                version = 3
+                imports = ["/etc/containerd/conf.d/*.toml"]
+                oom_score = -999
+                [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc.options]
+                  SystemdCgroup = true
+            mode: 0644
+          # The GPU operator's toolkit installs to /usr/local/nvidia, but /usr is read-only.
+          # This directory sysext links it to writable /opt/nvidia.
+          - path: /var/lib/extensions/nvidia-toolkit/usr/lib/extension-release.d/extension-release.nvidia-toolkit
+            contents:
+              inline: |
+                ID=flatcar
+                SYSEXT_LEVEL=1.0
+            mode: 0644
+        directories:
+          - path: /opt/nvidia
+            mode: 0755
         links:
+          - path: /var/lib/extensions/nvidia-toolkit/usr/local/nvidia
+            target: /opt/nvidia
+            hard: false
         {{- range $name, $sysext := $sysexts }}
           - target: /opt/extensions/{{ $name }}/{{ $name }}.raw
             path: /etc/extensions/{{ $name }}.raw
@@ -100,6 +133,12 @@ ignition:
           enabled: false
 
         # Kubernetes-focused units
+        - name: containerd.service
+          dropins:
+          - name: 10-config.conf
+            contents: |
+              [Service]
+              Environment=CONTAINERD_CONFIG=/etc/containerd/config.toml
         # this service must not run if no key has been provided by openstack, it retries
         # forever causing a mount error in the kernel log.
         # sshkeys.service (baked into flatcar) starts this unit directly via `systemctl start`
