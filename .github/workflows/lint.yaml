@@ -46,7 +46,7 @@ jobs:
             --strict --summary \
             --schema-location default \
             --schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
-            --skip HelmRelease,Manifests,OpenStackCluster,OpenStackMachineTemplate
+            --skip HelmRelease,Manifests,OpenStackCluster,OpenStackMachineTemplate,ServerGroup
 
       - name: Run template validation (Flatcar values)
         run: |-
@@ -57,7 +57,7 @@ jobs:
             --strict --summary \
             --schema-location default \
             --schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
-            --skip HelmRelease,Manifests,OpenStackCluster,OpenStackMachineTemplate
+            --skip HelmRelease,Manifests,OpenStackCluster,OpenStackMachineTemplate,ServerGroup
 
       - name: Run template validation (Flatcar sysext values)
         run: |-
@@ -68,7 +68,7 @@ jobs:
             --strict --summary \
             --schema-location default \
             --schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
-            --skip HelmRelease,Manifests,OpenStackCluster,OpenStackMachineTemplate
+            --skip HelmRelease,Manifests,OpenStackCluster,OpenStackMachineTemplate,ServerGroup
 
       # NOTE: Run the following command locally to generate updated snapshots:
       # docker run -i --rm -v $(pwd):/apps helmunittest/helm-unittest charts/openstack-cluster -u
@@ -96,7 +96,7 @@ jobs:
             --strict --summary \
             --schema-location default \
             --schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
-            --skip HelmRelease,Manifests,OpenStackCluster,OpenStackMachineTemplate
+            --skip HelmRelease,Manifests,OpenStackCluster,OpenStackMachineTemplate,ServerGroup
 
       # NOTE: Run the following command locally to generate updated snapshots:
       # docker run -i --rm -v $(pwd):/apps helmunittest/helm-unittest charts/openstack-cluster -u

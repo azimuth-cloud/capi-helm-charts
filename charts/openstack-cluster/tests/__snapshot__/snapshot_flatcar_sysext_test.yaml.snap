@@ -1079,7 +1079,7 @@ templated manifests should match snapshot:
         infrastructureRef:
           apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
           kind: OpenStackMachineTemplate
-          name: RELEASE-NAME-control-plane-40c52ad6
+          name: RELEASE-NAME-control-plane-87dcf9b8
           namespace: NAMESPACE
         metadata:
           labels:
@@ -1131,7 +1131,7 @@ templated manifests should match snapshot:
     kind: OpenStackMachineTemplate
     metadata:
       annotations:
-        capi.stackhpc.com/template-checksum: 40c52ad60b10c631adf7372b43f08c6a497cf1c3c6d3fd647690a3240acd38bb
+        capi.stackhpc.com/template-checksum: 87dcf9b85e61905b519a13b5e88f05299bcdad4c39f4d345cf4a3f969be84c84
         helm.sh/resource-policy: keep
       labels:
         capi.stackhpc.com/cluster: RELEASE-NAME
@@ -1139,7 +1139,7 @@ templated manifests should match snapshot:
         capi.stackhpc.com/infrastructure-provider: openstack
         capi.stackhpc.com/managed-by: Helm
         helm.sh/chart: openstack-cluster-0.1.0
-      name: RELEASE-NAME-control-plane-40c52ad6
+      name: RELEASE-NAME-control-plane-87dcf9b8
     spec:
       template:
         spec:
@@ -1150,6 +1150,9 @@ templated manifests should match snapshot:
           image:
             filter:
               name: flatcar-stable-3975-2-0
+          serverGroup:
+            filter:
+              name: RELEASE-NAME-control-plane
   33: |
     apiVersion: v1
     kind: Secret
@@ -1167,6 +1170,23 @@ templated manifests should match snapshot:
         kind: AdmissionConfiguration
         plugins: []
   34: |
+    apiVersion: openstack.k-orc.cloud/v1alpha1
+    kind: ServerGroup
+    metadata:
+      labels:
+        capi.stackhpc.com/cluster: RELEASE-NAME
+        capi.stackhpc.com/component: control-plane
+        capi.stackhpc.com/infrastructure-provider: openstack
+        capi.stackhpc.com/managed-by: Helm
+        helm.sh/chart: openstack-cluster-0.1.0
+      name: RELEASE-NAME-control-plane
+    spec:
+      cloudCredentialsRef:
+        cloudName: openstack
+        secretName: RELEASE-NAME-cloud-credentials
+      resource:
+        policy: soft-anti-affinity
+  35: |
     apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
     kind: KubeadmConfigTemplate
     metadata:
@@ -1331,7 +1351,7 @@ templated manifests should match snapshot:
             - export COREOS_OPENSTACK_HOSTNAME=${COREOS_OPENSTACK_HOSTNAME%.*}
             - envsubst < /etc/kubeadm.yml > /etc/kubeadm.yml.tmp
             - mv /etc/kubeadm.yml.tmp /etc/kubeadm.yml
-  35: |
+  36: |
     apiVersion: cluster.x-k8s.io/v1beta1
     kind: MachineDeployment
     metadata:
@@ -1380,7 +1400,7 @@ templated manifests should match snapshot:
           nodeDrainTimeout: 5m0s
           nodeVolumeDetachTimeout: 5m0s
           version: v1.36.2
-  36: |
+  37: |
     apiVersion: cluster.x-k8s.io/v1beta1
     kind: MachineHealthCheck
     metadata:
@@ -1408,7 +1428,7 @@ templated manifests should match snapshot:
         - status: "False"
           timeout: 15m0s
           type: Ready
-  37: |
+  38: |
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
     kind: OpenStackMachineTemplate
     metadata:
@@ -1433,7 +1453,7 @@ templated manifests should match snapshot:
           image:
             filter:
               name: flatcar-stable-3975-2-0
-  38: |
+  39: |
     apiVersion: v1
     kind: Secret
     metadata:

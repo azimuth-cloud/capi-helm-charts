@@ -70,9 +70,13 @@ template:
     {{- with $nodeGroup.machineNetworking.ports }}
     ports: {{ include "openstack-cluster.convert.neutronPortsFilter" . | nindent 6 }}
     {{- end }}
-    {{- with $nodeGroup.serverGroupId }}
+    {{- if $nodeGroup.serverGroupId }}
     serverGroup:
-      id: {{ . }}
+      id: {{ $nodeGroup.serverGroupId }}
+    {{- else if and $nodeGroup.managedServerGroup $nodeGroup.managedServerGroup.enabled }}
+    serverGroup:
+      filter:
+        name: {{ include "openstack-cluster.componentName" (list $ctx $nodeGroup.name) }}
     {{- end }}
     {{- with mergeOverwrite $ctx.Values.machineMetadata $nodeGroup.machineMetadata }}
     serverMetadata:

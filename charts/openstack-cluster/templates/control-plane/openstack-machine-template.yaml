@@ -74,9 +74,13 @@ template:
     {{- with .Values.controlPlane.machineNetworking.ports }}
     ports: {{ include "openstack-cluster.convert.neutronPortsFilter" . | nindent 6 }}
     {{- end }}
-    {{- with .Values.controlPlane.serverGroupId }}
+    {{- if .Values.controlPlane.serverGroupId }}
     serverGroup:
-      id: {{ . }}
+      id: {{ .Values.controlPlane.serverGroupId }}
+    {{- else if and .Values.controlPlane.managedServerGroup .Values.controlPlane.managedServerGroup.enabled }}
+    serverGroup:
+      filter:
+        name: {{ include "openstack-cluster.componentName" (list . "control-plane") }}
     {{- end }}
     {{- with mergeOverwrite .Values.machineMetadata .Values.controlPlane.machineMetadata }}
     serverMetadata:

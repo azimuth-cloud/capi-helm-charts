@@ -1,0 +1,20 @@
+{{- range $nodeGroupOverrides := .Values.nodeGroups }}
+{{- /* mustMerge mutates its destination, so merge a copy of the overrides to keep .Values.nodeGroups pristine */}}
+{{- $nodeGroup := deepCopy $.Values.nodeGroupDefaults | mustMerge (deepCopy $nodeGroupOverrides) }}
+{{- if and $nodeGroup.managedServerGroup $nodeGroup.managedServerGroup.enabled }}
+---
+apiVersion: openstack.k-orc.cloud/v1alpha1
+kind: ServerGroup
+metadata:
+  name: {{ include "openstack-cluster.componentName" (list $ $nodeGroup.name) }}
+  labels:
+    {{- include "openstack-cluster.componentLabels" (list $ "worker") | nindent 4 }}
+    {{ $.Values.projectPrefix }}/node-group: {{ $nodeGroup.name }}
+spec:
+  resource:
+    policy: {{ $nodeGroup.managedServerGroup.affinityPolicy }}
+  cloudCredentialsRef:
+    secretName: {{ include "openstack-cluster.cloudCredentialsSecretName" $ }}
+    cloudName: openstack
+{{- end }}
+{{- end }}

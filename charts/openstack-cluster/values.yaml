@@ -318,7 +318,13 @@ controlPlane:
     # availabilityZone:
   # Specific metadata for control plane nodes
   machineMetadata: {}
-  # The ID of the server group to use for control plane machines
+  # Spec for Openstack server group managed as part of release to configure the control plane's hypervisor affinity rules.
+  managedServerGroup:
+    # Specifies whether to manage a serverGroup for the control plane as part of the release.
+    enabled: true
+    # Affinity policy for the group, can be one of: affinity, soft-affinity, anti-affinity, soft-anti-affinity.
+    affinityPolicy: soft-anti-affinity
+  # The ID of an existing server group to use for control plane machines. Takes precedence over managedServerGroup.
   serverGroupId:
   # Labels to apply to the node objects in Kubernetes that correspond to control plane machines
   nodeLabels:
@@ -459,7 +465,13 @@ nodeGroupDefaults:
   # Specific metadata for worker nodes
   # Can also be specified for each node group
   machineMetadata: {}
-  # The ID of the server group to use for machines in the node group
+  # Spec for Openstack server group managed as part of release to configure the node group's hypervisor affinity rules.
+  managedServerGroup:
+    # Specifies whether to manage a serverGroup for the node group as part of the release.
+    enabled: false
+    # Affinity policy for the group, can be one of: affinity, soft-affinity, anti-affinity, soft-anti-affinity.
+    affinityPolicy:
+  # The ID of an existing server group to use for machines in the node group. Takes precedence over managedServerGroup.
   serverGroupId:
   # Labels to apply to the node objects in Kubernetes that correspond to machines in the node group
   # By default, nodes get the label "capi.stackhpc.com/node-group=<node group name>"

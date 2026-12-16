@@ -1003,7 +1003,7 @@ templated manifests should match snapshot:
         infrastructureRef:
           apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
           kind: OpenStackMachineTemplate
-          name: RELEASE-NAME-control-plane-d6645ee1
+          name: RELEASE-NAME-control-plane-2d76b4c2
           namespace: NAMESPACE
         metadata:
           labels:
@@ -1055,7 +1055,7 @@ templated manifests should match snapshot:
     kind: OpenStackMachineTemplate
     metadata:
       annotations:
-        capi.stackhpc.com/template-checksum: d6645ee1c4875398411a95c2f580dd608bfe2c6083f619f0a596443ca4150d65
+        capi.stackhpc.com/template-checksum: 2d76b4c2be147fc6790eaa3331c5a6a3341ee783e03ccfc1481b66a81db8157b
         helm.sh/resource-policy: keep
       labels:
         capi.stackhpc.com/cluster: RELEASE-NAME
@@ -1063,7 +1063,7 @@ templated manifests should match snapshot:
         capi.stackhpc.com/infrastructure-provider: openstack
         capi.stackhpc.com/managed-by: Helm
         helm.sh/chart: openstack-cluster-0.1.0
-      name: RELEASE-NAME-control-plane-d6645ee1
+      name: RELEASE-NAME-control-plane-2d76b4c2
     spec:
       template:
         spec:
@@ -1074,6 +1074,9 @@ templated manifests should match snapshot:
           image:
             filter:
               name: ubuntu-noble-kube-v1.36.2
+          serverGroup:
+            filter:
+              name: RELEASE-NAME-control-plane
   33: |
     apiVersion: v1
     kind: Secret
@@ -1091,6 +1094,23 @@ templated manifests should match snapshot:
         kind: AdmissionConfiguration
         plugins: []
   34: |
+    apiVersion: openstack.k-orc.cloud/v1alpha1
+    kind: ServerGroup
+    metadata:
+      labels:
+        capi.stackhpc.com/cluster: RELEASE-NAME
+        capi.stackhpc.com/component: control-plane
+        capi.stackhpc.com/infrastructure-provider: openstack
+        capi.stackhpc.com/managed-by: Helm
+        helm.sh/chart: openstack-cluster-0.1.0
+      name: RELEASE-NAME-control-plane
+    spec:
+      cloudCredentialsRef:
+        cloudName: openstack
+        secretName: RELEASE-NAME-cloud-credentials
+      resource:
+        policy: soft-anti-affinity
+  35: |
     apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
     kind: KubeadmConfigTemplate
     metadata:
@@ -1180,7 +1200,7 @@ templated manifests should match snapshot:
               CONTENT
               systemctl restart containerd
               EOF
-  35: |
+  36: |
     apiVersion: cluster.x-k8s.io/v1beta1
     kind: MachineDeployment
     metadata:
@@ -1229,7 +1249,7 @@ templated manifests should match snapshot:
           nodeDrainTimeout: 5m0s
           nodeVolumeDetachTimeout: 5m0s
           version: v1.36.2
-  36: |
+  37: |
     apiVersion: cluster.x-k8s.io/v1beta1
     kind: MachineHealthCheck
     metadata:
@@ -1257,7 +1277,7 @@ templated manifests should match snapshot:
         - status: "False"
           timeout: 15m0s
           type: Ready
-  37: |
+  38: |
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
     kind: OpenStackMachineTemplate
     metadata:
@@ -1282,7 +1302,7 @@ templated manifests should match snapshot:
           image:
             filter:
               name: ubuntu-noble-kube-v1.36.2
-  38: |
+  39: |
     apiVersion: v1
     kind: Secret
     metadata:
