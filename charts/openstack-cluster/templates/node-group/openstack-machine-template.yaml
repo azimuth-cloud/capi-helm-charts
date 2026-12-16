@@ -73,7 +73,7 @@ template:
     {{- if $nodeGroup.serverGroupId }}
     serverGroup:
       id: {{ $nodeGroup.serverGroupId }}
-    {{- else if $nodeGroup.managedServerGroup.enabled }}
+    {{- else if and $nodeGroup.managedServerGroup $nodeGroup.managedServerGroup.enabled }}
     serverGroup:
       filter:
         name: {{ include "openstack-cluster.componentName" (list $ctx $nodeGroup.name) }}

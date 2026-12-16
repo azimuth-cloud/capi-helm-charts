@@ -77,7 +77,7 @@ template:
     {{- if .Values.controlPlane.serverGroupId }}
     serverGroup:
       id: {{ .Values.controlPlane.serverGroupId }}
-    {{- else if .Values.controlPlane.managedServerGroup.enabled }}
+    {{- else if and .Values.controlPlane.managedServerGroup .Values.controlPlane.managedServerGroup.enabled }}
     serverGroup:
       filter:
         name: {{ include "openstack-cluster.componentName" (list . "control-plane") }}
