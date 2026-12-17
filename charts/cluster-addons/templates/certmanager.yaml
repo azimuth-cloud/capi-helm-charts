@@ -3,6 +3,7 @@
     .Values.intelDevicePlugin.enabled
     .Values.certManager.enabled
     .Values.amdGPUOperator.enabled
+    .Values.monitoring.otelOperator.enabled
 }}
 ---
 apiVersion: v1
