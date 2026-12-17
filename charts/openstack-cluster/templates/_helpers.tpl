@@ -296,18 +296,6 @@ files:
     owner: root:root
     permissions: "0644"
 {{- end }}
-{{- if and (ne .Values.osDistro "flatcar") (ne .Values.osDistro "flatcar-sysext") }}
-preKubeadmCommands:
-  - |
-      /usr/bin/bash -s <<EOF
-      grep -q '\[plugins."io.containerd.grpc.v1.cri".registry\]' /etc/containerd/config.toml && exit
-      cat <<CONTENT >> /etc/containerd/config.toml
-      [plugins."io.containerd.grpc.v1.cri".registry]
-        config_path = "/etc/containerd/certs.d"
-      CONTENT
-      systemctl restart containerd
-      EOF
-{{- end }}
 {{- end }}
 
 {{/*

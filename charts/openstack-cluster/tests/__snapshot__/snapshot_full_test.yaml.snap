@@ -2514,15 +2514,6 @@ templated manifests should match snapshot:
                 value: external
             name: '{{ local_hostname }}'
         preKubeadmCommands:
-          - |-
-            /usr/bin/bash -s <<EOF
-            grep -q '\[plugins."io.containerd.grpc.v1.cri".registry\]' /etc/containerd/config.toml && exit
-            cat <<CONTENT >> /etc/containerd/config.toml
-            [plugins."io.containerd.grpc.v1.cri".registry]
-              config_path = "/etc/containerd/certs.d"
-            CONTENT
-            systemctl restart containerd
-            EOF
           - cat /run/kubeadm/kube-proxy-configuration.yaml >> /run/kubeadm/kubeadm.yaml
       machineTemplate:
         metadata:
@@ -2627,7 +2618,7 @@ templated manifests should match snapshot:
     kind: KubeadmConfigTemplate
     metadata:
       annotations:
-        capi.stackhpc.com/template-checksum: b10a1405242747241f8870d974dc6cd3bff28a833ef2f90663f8e28a53fad130
+        capi.stackhpc.com/template-checksum: d04fa378e1e24850f108677c72694fe9c36974bd156b37c928dd1beb509022ca
         helm.sh/resource-policy: keep
       labels:
         capi.stackhpc.com/cluster: RELEASE-NAME
@@ -2636,7 +2627,7 @@ templated manifests should match snapshot:
         capi.stackhpc.com/managed-by: Helm
         capi.stackhpc.com/node-group: group-1
         helm.sh/chart: openstack-cluster-0.1.0
-      name: RELEASE-NAME-group-1-b10a1405
+      name: RELEASE-NAME-group-1-d04fa378
     spec:
       template:
         spec:
@@ -2712,22 +2703,12 @@ templated manifests should match snapshot:
                   key: my.company.org/dedicated
                 - effect: NoExecute
                   key: my.company.org/kubeadm
-          preKubeadmCommands:
-            - |-
-              /usr/bin/bash -s <<EOF
-              grep -q '\[plugins."io.containerd.grpc.v1.cri".registry\]' /etc/containerd/config.toml && exit
-              cat <<CONTENT >> /etc/containerd/config.toml
-              [plugins."io.containerd.grpc.v1.cri".registry]
-                config_path = "/etc/containerd/certs.d"
-              CONTENT
-              systemctl restart containerd
-              EOF
   79: |
     apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
     kind: KubeadmConfigTemplate
     metadata:
       annotations:
-        capi.stackhpc.com/template-checksum: 6ccda32e1a924bdff6ee0bede671c0ef462ddc66b63c4f5ffb9dda797b4ac479
+        capi.stackhpc.com/template-checksum: de069563bc8bfd943dc0aee1ae2ebde2ce04b413ad5c39113e53c0307a1b2ace
         helm.sh/resource-policy: keep
       labels:
         capi.stackhpc.com/cluster: RELEASE-NAME
@@ -2736,7 +2717,7 @@ templated manifests should match snapshot:
         capi.stackhpc.com/managed-by: Helm
         capi.stackhpc.com/node-group: group-2
         helm.sh/chart: openstack-cluster-0.1.0
-      name: RELEASE-NAME-group-2-6ccda32e
+      name: RELEASE-NAME-group-2-de069563
     spec:
       template:
         spec:
@@ -2808,22 +2789,12 @@ templated manifests should match snapshot:
                 - effect: PreferNoSchedule
                   key: my.company.org/default
                   value: "true"
-          preKubeadmCommands:
-            - |-
-              /usr/bin/bash -s <<EOF
-              grep -q '\[plugins."io.containerd.grpc.v1.cri".registry\]' /etc/containerd/config.toml && exit
-              cat <<CONTENT >> /etc/containerd/config.toml
-              [plugins."io.containerd.grpc.v1.cri".registry]
-                config_path = "/etc/containerd/certs.d"
-              CONTENT
-              systemctl restart containerd
-              EOF
   80: |
     apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
     kind: KubeadmConfigTemplate
     metadata:
       annotations:
-        capi.stackhpc.com/template-checksum: 5ff6f8cd8d78686d5c3ab32f5ed8fa82b82bf5feea7452c6466b5e9173e799e3
+        capi.stackhpc.com/template-checksum: 4dc11ecb2273b656a4350609ca6c2bb1c1c6d7ff1c9eec716b7be590fba51fd1
         helm.sh/resource-policy: keep
       labels:
         capi.stackhpc.com/cluster: RELEASE-NAME
@@ -2832,7 +2803,7 @@ templated manifests should match snapshot:
         capi.stackhpc.com/managed-by: Helm
         capi.stackhpc.com/node-group: group-3
         helm.sh/chart: openstack-cluster-0.1.0
-      name: RELEASE-NAME-group-3-5ff6f8cd
+      name: RELEASE-NAME-group-3-4dc11ecb
     spec:
       template:
         spec:
@@ -2900,16 +2871,6 @@ templated manifests should match snapshot:
                 - name: node-labels
                   value: capi.stackhpc.com/node-group=group-3
               name: '{{ local_hostname }}'
-          preKubeadmCommands:
-            - |-
-              /usr/bin/bash -s <<EOF
-              grep -q '\[plugins."io.containerd.grpc.v1.cri".registry\]' /etc/containerd/config.toml && exit
-              cat <<CONTENT >> /etc/containerd/config.toml
-              [plugins."io.containerd.grpc.v1.cri".registry]
-                config_path = "/etc/containerd/certs.d"
-              CONTENT
-              systemctl restart containerd
-              EOF
   81: |
     apiVersion: cluster.x-k8s.io/v1beta2
     kind: MachineDeployment
@@ -2951,7 +2912,7 @@ templated manifests should match snapshot:
             configRef:
               apiGroup: bootstrap.cluster.x-k8s.io
               kind: KubeadmConfigTemplate
-              name: RELEASE-NAME-group-1-b10a1405
+              name: RELEASE-NAME-group-1-d04fa378
           clusterName: RELEASE-NAME
           deletion:
             nodeDeletionTimeoutSeconds: 300
@@ -3004,7 +2965,7 @@ templated manifests should match snapshot:
             configRef:
               apiGroup: bootstrap.cluster.x-k8s.io
               kind: KubeadmConfigTemplate
-              name: RELEASE-NAME-group-2-6ccda32e
+              name: RELEASE-NAME-group-2-de069563
           clusterName: RELEASE-NAME
           deletion:
             nodeDeletionTimeoutSeconds: 300
@@ -3057,7 +3018,7 @@ templated manifests should match snapshot:
             configRef:
               apiGroup: bootstrap.cluster.x-k8s.io
               kind: KubeadmConfigTemplate
-              name: RELEASE-NAME-group-3-5ff6f8cd
+              name: RELEASE-NAME-group-3-4dc11ecb
           clusterName: RELEASE-NAME
           deletion:
             nodeDeletionTimeoutSeconds: 300
