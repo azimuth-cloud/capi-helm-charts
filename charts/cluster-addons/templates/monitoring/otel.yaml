@@ -1,0 +1,90 @@
+{{- if .Values.monitoring.enabled }}
+{{- if .Values.monitoring.otelOperator.enabled }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ include "cluster-addons.componentName" (list . "otel-operator") }}-config
+  labels:
+    {{- include "cluster-addons.componentLabels" (list . "otel-operator") | nindent 4 }}
+    addons.stackhpc.com/watch: ""
+stringData:
+  overrides: |
+    {{- toYaml .Values.monitoring.otelOperator.release.values | nindent 4 }}
+---
+apiVersion: addons.stackhpc.com/v1alpha1
+kind: HelmRelease
+metadata:
+  name: {{ include "cluster-addons.componentName" (list . "otel-operator") }}
+  labels: {{ include "cluster-addons.componentLabels" (list . "otel-operator") | nindent 4 }}
+spec:
+  clusterName: {{ include "cluster-addons.clusterName" . }}
+  bootstrap: true
+  chart: {{ toYaml .Values.monitoring.otelOperator.chart | nindent 4 }}
+  targetNamespace: {{ .Values.monitoring.otelOperator.release.namespace }}
+  releaseName: otel-operator
+  valuesSources:
+    - secret:
+        name: {{ include "cluster-addons.componentName" (list . "otel-operator") }}-config
+        key: overrides
+{{- end }}
+{{- if .Values.monitoring.otelCollector.enabled }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ include "cluster-addons.componentName" (list . "otel-collector") }}-config
+  labels:
+    {{- include "cluster-addons.componentLabels" (list . "otel-collector") | nindent 4 }}
+    addons.stackhpc.com/watch: ""
+stringData:
+  defaults: |
+    mode: statefulset
+    image:
+      repository: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s
+    command:
+      name: otelcol-k8s
+    config:
+      receivers:
+        otlp:
+          protocols:
+            grpc:
+              endpoint: 0.0.0.0:4317
+            http:
+              endpoint: 0.0.0.0:4318
+      processors:
+        batch: {}
+      exporters:
+        otlp:
+          endpoint: tempo.monitoring-system.svc.cluster.local:4317
+          tls:
+            insecure: true
+      service:
+        pipelines:
+          traces:
+            receivers: [otlp]
+            processors: [batch]
+            exporters: [otlp]
+  overrides: |
+    {{- toYaml .Values.monitoring.otelOperator.release.values | nindent 4 }}
+---
+apiVersion: addons.stackhpc.com/v1alpha1
+kind: HelmRelease
+metadata:
+  name: {{ include "cluster-addons.componentName" (list . "otel-collector") }}
+  labels: {{ include "cluster-addons.componentLabels" (list . "otel-collector") | nindent 4 }}
+spec:
+  clusterName: {{ include "cluster-addons.clusterName" . }}
+  bootstrap: true
+  chart: {{ toYaml .Values.monitoring.otelCollector.chart | nindent 4 }}
+  targetNamespace: {{ .Values.monitoring.otelCollector.release.namespace }}
+  releaseName: otel-collector
+  valuesSources:
+    - secret:
+        name: {{ include "cluster-addons.componentName" (list . "otel-collector") }}-config
+        key: defaults
+    - secret:
+        name: {{ include "cluster-addons.componentName" (list . "otel-collector") }}-config
+        key: overrides
+{{- end }}
+{{- end }}

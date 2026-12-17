@@ -1402,6 +1402,110 @@ templated manifests should match snapshot:
       labels:
         addons.stackhpc.com/watch: ""
         capi.stackhpc.com/cluster: RELEASE-NAME
+        capi.stackhpc.com/component: otel-operator
+        capi.stackhpc.com/managed-by: Helm
+        helm.sh/chart: addons-0.1.0
+      name: RELEASE-NAME-otel-operator-config
+    stringData:
+      overrides: |
+        {}
+  44: |
+    apiVersion: addons.stackhpc.com/v1alpha1
+    kind: HelmRelease
+    metadata:
+      labels:
+        capi.stackhpc.com/cluster: RELEASE-NAME
+        capi.stackhpc.com/component: otel-operator
+        capi.stackhpc.com/managed-by: Helm
+        helm.sh/chart: addons-0.1.0
+      name: RELEASE-NAME-otel-operator
+    spec:
+      bootstrap: true
+      chart:
+        name: opentelemetry-operator
+        repo: https://open-telemetry.github.io/opentelemetry-helm-charts
+        version: 0.128.0
+      clusterName: RELEASE-NAME
+      releaseName: otel-operator
+      targetNamespace: opentelemetry
+      valuesSources:
+        - secret:
+            key: overrides
+            name: RELEASE-NAME-otel-operator-config
+  45: |
+    apiVersion: v1
+    kind: Secret
+    metadata:
+      labels:
+        addons.stackhpc.com/watch: ""
+        capi.stackhpc.com/cluster: RELEASE-NAME
+        capi.stackhpc.com/component: otel-collector
+        capi.stackhpc.com/managed-by: Helm
+        helm.sh/chart: addons-0.1.0
+      name: RELEASE-NAME-otel-collector-config
+    stringData:
+      defaults: |
+        mode: statefulset
+        image:
+          repository: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s
+        command:
+          name: otelcol-k8s
+        config:
+          receivers:
+            otlp:
+              protocols:
+                grpc:
+                  endpoint: 0.0.0.0:4317
+                http:
+                  endpoint: 0.0.0.0:4318
+          processors:
+            batch: {}
+          exporters:
+            otlp:
+              endpoint: tempo.monitoring-system.svc.cluster.local:4317
+              tls:
+                insecure: true
+          service:
+            pipelines:
+              traces:
+                receivers: [otlp]
+                processors: [batch]
+                exporters: [otlp]
+      overrides: |
+        {}
+  46: |
+    apiVersion: addons.stackhpc.com/v1alpha1
+    kind: HelmRelease
+    metadata:
+      labels:
+        capi.stackhpc.com/cluster: RELEASE-NAME
+        capi.stackhpc.com/component: otel-collector
+        capi.stackhpc.com/managed-by: Helm
+        helm.sh/chart: addons-0.1.0
+      name: RELEASE-NAME-otel-collector
+    spec:
+      bootstrap: true
+      chart:
+        name: opentelemetry-collector
+        repo: https://open-telemetry.github.io/opentelemetry-helm-charts
+        version: 0.178.1
+      clusterName: RELEASE-NAME
+      releaseName: otel-collector
+      targetNamespace: opentelemetry
+      valuesSources:
+        - secret:
+            key: defaults
+            name: RELEASE-NAME-otel-collector-config
+        - secret:
+            key: overrides
+            name: RELEASE-NAME-otel-collector-config
+  47: |
+    apiVersion: v1
+    kind: Secret
+    metadata:
+      labels:
+        addons.stackhpc.com/watch: ""
+        capi.stackhpc.com/cluster: RELEASE-NAME
         capi.stackhpc.com/component: node-feature-discovery
         capi.stackhpc.com/managed-by: Helm
         helm.sh/chart: addons-0.1.0
@@ -1438,7 +1542,7 @@ templated manifests should match snapshot:
                   - vendor
       overrides: |
         {}
-  44: |
+  48: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: HelmRelease
     metadata:
@@ -1464,7 +1568,7 @@ templated manifests should match snapshot:
         - secret:
             key: overrides
             name: RELEASE-NAME-node-feature-discovery-config
-  45: |
+  49: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -1487,7 +1591,7 @@ templated manifests should match snapshot:
             enabled: true
       overrides: |
         {}
-  46: |
+  50: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: HelmRelease
     metadata:
@@ -1513,7 +1617,7 @@ templated manifests should match snapshot:
         - secret:
             key: overrides
             name: RELEASE-NAME-node-problem-detector-config
-  47: |
+  51: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -1556,7 +1660,7 @@ templated manifests should match snapshot:
         dcgmExporter:
           serviceMonitor:
             enabled: true
-  48: |
+  52: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: HelmRelease
     metadata:
@@ -1582,7 +1686,7 @@ templated manifests should match snapshot:
         - secret:
             key: overrides
             name: RELEASE-NAME-nvidia-gpu-operator-config
-  49: |
+  53: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -1615,7 +1719,7 @@ templated manifests should match snapshot:
           secret.reloader.stakater.com/reload: cloud-config
       overrides: |
         {}
-  50: |
+  54: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: HelmRelease
     metadata:
@@ -1641,7 +1745,7 @@ templated manifests should match snapshot:
         - secret:
             key: overrides
             name: RELEASE-NAME-ccm-openstack-config
-  51: |
+  55: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: Manifests
     metadata:
@@ -1658,7 +1762,7 @@ templated manifests should match snapshot:
         - template: "apiVersion: v1\nkind: Secret\nmetadata:\n  name: cloud-config\ndata:\n  {{ cloud_identity.data | toyaml | indent(2) }}\nstringData:\n  cloud.conf: |\n    [Global]\n    use-clouds=true\n    clouds-file=/etc/config/clouds.yaml\n    cloud=openstack\n{%- if \"cacert\" in cloud_identity.data %}\n    ca-file=/etc/config/cacert\n{%- else %}\n    tls-insecure=true\n{%- endif %}\n    [Networking]\n    internal-network-name={{ infra_cluster.status.network.name }}\n    [LoadBalancer]\n  {%- if \"externalNetwork\" in infra_cluster.status %}\n    floating-network-id={{ infra_cluster.status.externalNetwork.id }}\n  {%- endif %}\n    [BlockStorage]\n    ignore-volume-az=true\n    \n"
       releaseName: cloud-config
       targetNamespace: openstack-system
-  52: |
+  56: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -1704,7 +1808,7 @@ templated manifests should match snapshot:
               tolerations:
               - effect: NoSchedule
                 key: node-role.kubernetes.io/control-plane
-  53: |
+  57: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: HelmRelease
     metadata:
@@ -1730,7 +1834,7 @@ templated manifests should match snapshot:
         - secret:
             key: overrides
             name: RELEASE-NAME-csi-cinder-config
-  54: |
+  58: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: Manifests
     metadata:
@@ -1759,7 +1863,7 @@ templated manifests should match snapshot:
             volumeBindingMode: WaitForFirstConsumer
       releaseName: csi-cinder-storageclass
       targetNamespace: openstack-system
-  55: |
+  59: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -1789,7 +1893,7 @@ templated manifests should match snapshot:
               effect: NoSchedule
       overrides: |
         {}
-  56: |
+  60: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: HelmRelease
     metadata:
@@ -1815,7 +1919,7 @@ templated manifests should match snapshot:
         - secret:
             key: overrides
             name: RELEASE-NAME-csi-manila-config
-  57: |
+  61: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: Manifests
     metadata:
@@ -1908,7 +2012,7 @@ templated manifests should match snapshot:
             volumeBindingMode: WaitForFirstConsumer
       releaseName: csi-manila-storageclass
       targetNamespace: openstack-system
-  58: |
+  62: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -1922,7 +2026,7 @@ templated manifests should match snapshot:
     stringData:
       overrides: |
         null
-  59: |
+  63: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: HelmRelease
     metadata:
@@ -1945,7 +2049,7 @@ templated manifests should match snapshot:
         - secret:
             key: overrides
             name: RELEASE-NAME-k8s-keystone-auth-config
-  60: |
+  64: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -1959,7 +2063,7 @@ templated manifests should match snapshot:
       values: |
         reloader:
           watchGlobally: false
-  61: |
+  65: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: HelmRelease
     metadata:
@@ -1984,7 +2088,7 @@ templated manifests should match snapshot:
         - secret:
             key: values
             name: RELEASE-NAME-reloader-cfg
-  62: |
+  66: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -2005,7 +2109,7 @@ templated manifests should match snapshot:
               enabled: true
       overrides: |
         {}
-  63: |
+  67: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: HelmRelease
     metadata:
@@ -2031,7 +2135,7 @@ templated manifests should match snapshot:
         - secret:
             key: overrides
             name: RELEASE-NAME-traefik-config
-  64: |
+  68: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: Manifests
     metadata:
@@ -2112,7 +2216,7 @@ templated manifests should match snapshot:
               backoffLimit: 4
       releaseName: gateway-api-crds
       targetNamespace: traefik
-  65: |
+  69: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: Manifests
     metadata:
@@ -2129,7 +2233,7 @@ templated manifests should match snapshot:
         - template: "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: traefik-dashboards\n  labels:\n    grafana_dashboard: \"1\"\ndata:\n  traefik-ingress-dashboard.json: |\n    {% raw %}\n    {\n      \"__inputs\": [\n        {\n          \"name\": \"DS_PROMETHEUS\",\n          \"label\": \"Prometheus\",\n          \"description\": \"\",\n          \"type\": \"datasource\",\n          \"pluginId\": \"prometheus\",\n          \"pluginName\": \"Prometheus\"\n        }\n      ],\n      \"__elements\": {},\n      \"__requires\": [\n        {\n          \"type\": \"grafana\",\n          \"id\": \"grafana\",\n          \"name\": \"Grafana\",\n          \"version\": \"9.3.1\"\n        },\n        {\n          \"type\": \"panel\",\n          \"id\": \"piechart\",\n          \"name\": \"Pie chart\",\n          \"version\": \"\"\n        },\n        {\n          \"type\": \"datasource\",\n          \"id\": \"prometheus\",\n          \"name\": \"Prometheus\",\n          \"version\": \"1.0.0\"\n        },\n        {\n          \"type\": \"panel\",\n          \"id\": \"stat\",\n          \"name\": \"Stat\",\n          \"version\": \"\"\n        },\n        {\n          \"type\": \"panel\",\n          \"id\": \"timeseries\",\n          \"name\": \"Time series\",\n          \"version\": \"\"\n        }\n      ],\n      \"annotations\": {\n        \"list\": [\n          {\n            \"builtIn\": 1,\n            \"datasource\": {\n              \"type\": \"grafana\",\n              \"uid\": \"-- Grafana --\"\n            },\n            \"enable\": true,\n            \"hide\": true,\n            \"iconColor\": \"rgba(0, 211, 255, 1)\",\n            \"name\": \"Annotations & Alerts\",\n            \"target\": {\n              \"limit\": 100,\n              \"matchAny\": false,\n              \"tags\": [],\n              \"type\": \"dashboard\"\n            },\n            \"type\": \"dashboard\"\n          }\n        ]\n      },\n      \"description\": \"Official dashboard for Traefik on Kubernetes\",\n      \"editable\": false,\n      \"fiscalYearStartMonth\": 0,\n      \"gnetId\": 17347,\n      \"graphTooltip\": 0,\n      \"id\": null,\n      \"links\": [],\n      \"liveNow\": false,\n      \"panels\": [\n        {\n          \"collapsed\": false,\n          \"gridPos\": {\n            \"h\": 1,\n            \"w\": 24,\n            \"x\": 0,\n            \"y\": 0\n          },\n          \"id\": 9,\n          \"panels\": [],\n          \"title\": \"General\",\n          \"type\": \"row\"\n        },\n        {\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"${DS_PROMETHEUS}\"\n          },\n          \"description\": \"\",\n          \"fieldConfig\": {\n            \"defaults\": {\n              \"color\": {\n                \"mode\": \"thresholds\"\n              },\n              \"mappings\": [],\n              \"thresholds\": {\n                \"mode\": \"absolute\",\n                \"steps\": [\n                  {\n                    \"color\": \"green\",\n                    \"value\": null\n                  },\n                  {\n                    \"color\": \"red\",\n                    \"value\": 80\n                  }\n                ]\n              }\n            },\n            \"overrides\": []\n          },\n          \"gridPos\": {\n            \"h\": 2,\n            \"w\": 5,\n            \"x\": 0,\n            \"y\": 1\n          },\n          \"id\": 13,\n          \"options\": {\n            \"colorMode\": \"value\",\n            \"graphMode\": \"area\",\n            \"justifyMode\": \"auto\",\n            \"orientation\": \"auto\",\n            \"reduceOptions\": {\n              \"calcs\": [\n                \"lastNotNull\"\n              ],\n              \"fields\": \"\",\n              \"values\": false\n            },\n            \"textMode\": \"auto\"\n          },\n          \"pluginVersion\": \"9.3.1\",\n          \"targets\": [\n            {\n              \"datasource\": {\n                \"type\": \"prometheus\",\n                \"uid\": \"${DS_PROMETHEUS}\"\n              },\n              \"editorMode\": \"code\",\n              \"expr\": \"count(traefik_config_reloads_total)\",\n              \"legendFormat\": \"__auto\",\n              \"range\": true,\n              \"refId\": \"A\"\n            }\n          ],\n          \"title\": \"Traefik Instances\",\n          \"type\": \"stat\"\n        },\n        {\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"${DS_PROMETHEUS}\"\n          },\n          \"description\": \"\",\n          \"fieldConfig\": {\n            \"defaults\": {\n              \"color\": {\n                \"mode\": \"palette-classic\"\n              },\n              \"custom\": {\n                \"axisCenteredZero\": false,\n                \"axisColorMode\": \"text\",\n                \"axisLabel\": \"\",\n                \"axisPlacement\": \"auto\",\n                \"barAlignment\": 0,\n                \"drawStyle\": \"line\",\n                \"fillOpacity\": 0,\n                \"gradientMode\": \"none\",\n                \"hideFrom\": {\n                  \"legend\": false,\n                  \"tooltip\": false,\n                  \"viz\": false\n                },\n                \"lineInterpolation\": \"linear\",\n                \"lineWidth\": 1,\n                \"pointSize\": 5,\n                \"scaleDistribution\": {\n                  \"type\": \"linear\"\n                },\n                \"showPoints\": \"auto\",\n                \"spanNulls\": false,\n                \"stacking\": {\n                  \"group\": \"A\",\n                  \"mode\": \"none\"\n                },\n                \"thresholdsStyle\": {\n                  \"mode\": \"off\"\n                }\n              },\n              \"mappings\": [],\n              \"thresholds\": {\n                \"mode\": \"absolute\",\n                \"steps\": [\n                  {\n                    \"color\": \"green\",\n                    \"value\": null\n                  },\n                  {\n                    \"color\": \"red\",\n                    \"value\": 80\n                  }\n                ]\n              },\n              \"unit\": \"reqps\"\n            },\n            \"overrides\": []\n          },\n          \"gridPos\": {\n            \"h\": 8,\n            \"w\": 7,\n            \"x\": 5,\n            \"y\": 1\n          },\n          \"id\": 7,\n          \"options\": {\n            \"legend\": {\n              \"calcs\": [\n                \"mean\",\n                \"max\"\n              ],\n              \"displayMode\": \"table\",\n              \"placement\": \"bottom\",\n              \"showLegend\": true,\n              \"sortBy\": \"Max\",\n              \"sortDesc\": true\n            },\n            \"tooltip\": {\n              \"mode\": \"multi\",\n              \"sort\": \"desc\"\n            }\n          },\n          \"targets\": [\n            {\n              \"datasource\": {\n                \"type\": \"prometheus\",\n                \"uid\": \"${DS_PROMETHEUS}\"\n              },\n              \"editorMode\": \"code\",\n              \"expr\": \"sum(rate(traefik_entrypoint_requests_total{entrypoint=~\\\"$entrypoint\\\"}[$interval])) by (entrypoint)\",\n              \"legendFormat\": \"{{entrypoint}}\",\n              \"range\": true,\n              \"refId\": \"A\"\n            }\n          ],\n          \"title\": \"Requests per Entrypoint\",\n          \"type\": \"timeseries\"\n        },\n        {\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"${DS_PROMETHEUS}\"\n          },\n          \"description\": \"https://medium.com/@tristan_96324/prometheus-apdex-alerting-d17a065e39d0\",\n          \"fieldConfig\": {\n            \"defaults\": {\n              \"color\": {\n                \"mode\": \"palette-classic\"\n              },\n              \"custom\": {\n                \"axisCenteredZero\": false,\n                \"axisColorMode\": \"text\",\n                \"axisLabel\": \"\",\n                \"axisPlacement\": \"auto\",\n                \"barAlignment\": 0,\n                \"drawStyle\": \"line\",\n                \"fillOpacity\": 0,\n                \"gradientMode\": \"none\",\n                \"hideFrom\": {\n                  \"legend\": false,\n                  \"tooltip\": false,\n                  \"viz\": false\n                },\n                \"lineInterpolation\": \"linear\",\n                \"lineWidth\": 1,\n                \"pointSize\": 5,\n                \"scaleDistribution\": {\n                  \"type\": \"linear\"\n                },\n                \"showPoints\": \"auto\",\n                \"spanNulls\": false,\n                \"stacking\": {\n                  \"group\": \"A\",\n                  \"mode\": \"none\"\n                },\n                \"thresholdsStyle\": {\n                  \"mode\": \"off\"\n                }\n              },\n              \"mappings\": [],\n              \"thresholds\": {\n                \"mode\": \"absolute\",\n                \"steps\": [\n                  {\n                    \"color\": \"green\",\n                    \"value\": null\n                  },\n                  {\n                    \"color\": \"red\",\n                    \"value\": 80\n                  }\n                ]\n              }\n            },\n            \"overrides\": []\n          },\n          \"gridPos\": {\n            \"h\": 8,\n            \"w\": 12,\n            \"x\": 12,\n            \"y\": 1\n          },\n          \"id\": 6,\n          \"options\": {\n            \"legend\": {\n              \"calcs\": [\n                \"mean\",\n                \"max\"\n              ],\n              \"displayMode\": \"table\",\n              \"placement\": \"bottom\",\n              \"showLegend\": true,\n              \"sortBy\": \"Max\",\n              \"sortDesc\": true\n            },\n            \"tooltip\": {\n              \"mode\": \"multi\",\n              \"sort\": \"desc\"\n            }\n          },\n          \"targets\": [\n            {\n              \"datasource\": {\n                \"type\": \"prometheus\",\n                \"uid\": \"${DS_PROMETHEUS}\"\n              },\n              \"editorMode\": \"code\",\n              \"expr\": \"(sum(rate(traefik_entrypoint_request_duration_seconds_bucket{le=\\\"0.3\\\",code=\\\"200\\\",entrypoint=~\\\"$entrypoint\\\"}[$interval])) by (method) + \\n sum(rate(traefik_entrypoint_request_duration_seconds_bucket{le=\\\"1.2\\\",code=\\\"200\\\",entrypoint=~\\\"$entrypoint\\\"}[$interval])) by (method)) / 2 / \\n sum(rate(traefik_entrypoint_request_duration_seconds_count{code=\\\"200\\\",entrypoint=~\\\"$entrypoint\\\"}[$interval])) by (method)\\n\",\n              \"legendFormat\": \"{{method}}\",\n              \"range\": true,\n              \"refId\": \"A\"\n            }\n          ],\n          \"title\": \"Apdex score\",\n          \"type\": \"timeseries\"\n        },\n        {\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"${DS_PROMETHEUS}\"\n          },\n          \"description\": \"Mean Distribution\",\n          \"fieldConfig\": {\n            \"defaults\": {\n              \"color\": {\n                \"mode\": \"palette-classic\"\n              },\n              \"custom\": {\n                \"hideFrom\": {\n                  \"legend\": false,\n                  \"tooltip\": false,\n                  \"viz\": false\n                }\n              },\n              \"mappings\": [],\n              \"unit\": \"reqps\"\n            },\n            \"overrides\": []\n          },\n          \"gridPos\": {\n            \"h\": 6,\n            \"w\": 5,\n            \"x\": 0,\n            \"y\": 3\n          },\n          \"id\": 14,\n          \"options\": {\n            \"legend\": {\n              \"displayMode\": \"list\",\n              \"placement\": \"right\",\n              \"showLegend\": true,\n              \"values\": [\n                \"percent\"\n              ]\n            },\n            \"pieType\": \"pie\",\n            \"reduceOptions\": {\n              \"calcs\": [\n                \"mean\"\n              ],\n              \"fields\": \"\",\n              \"values\": false\n            },\n            \"tooltip\": {\n              \"mode\": \"multi\",\n              \"sort\": \"asc\"\n            }\n          },\n          \"targets\": [\n            {\n              \"datasource\": {\n                \"type\": \"prometheus\",\n                \"uid\": \"${DS_PROMETHEUS}\"\n              },\n              \"editorMode\": \"code\",\n              \"expr\": \"sum(rate(traefik_service_requests_total{service=~\\\"$service.*\\\",protocol=\\\"http\\\"}[$interval])) by (method, code)\",\n              \"legendFormat\": \"{{method}}[{{code}}]\",\n              \"range\": true,\n              \"refId\": \"A\"\n            }\n          ],\n          \"title\": \"Http Code \",\n          \"type\": \"piechart\"\n        },\n        {\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"${DS_PROMETHEUS}\"\n          },\n          \"description\": \"\",\n          \"fieldConfig\": {\n            \"defaults\": {\n              \"color\": {\n                \"mode\": \"palette-classic\"\n              },\n              \"custom\": {\n                \"axisCenteredZero\": false,\n                \"axisColorMode\": \"text\",\n                \"axisLabel\": \"\",\n                \"axisPlacement\": \"auto\",\n                \"barAlignment\": 0,\n                \"drawStyle\": \"line\",\n                \"fillOpacity\": 0,\n                \"gradientMode\": \"none\",\n                \"hideFrom\": {\n                  \"legend\": false,\n                  \"tooltip\": false,\n                  \"viz\": false\n                },\n                \"lineInterpolation\": \"linear\",\n                \"lineWidth\": 1,\n                \"pointSize\": 5,\n                \"scaleDistribution\": {\n                  \"type\": \"linear\"\n                },\n                \"showPoints\": \"auto\",\n                \"spanNulls\": false,\n                \"stacking\": {\n                  \"group\": \"A\",\n                  \"mode\": \"none\"\n                },\n                \"thresholdsStyle\": {\n                  \"mode\": \"off\"\n                }\n              },\n              \"mappings\": [],\n              \"thresholds\": {\n                \"mode\": \"absolute\",\n                \"steps\": [\n                  {\n                    \"color\": \"green\",\n                    \"value\": null\n                  },\n                  {\n                    \"color\": \"red\",\n                    \"value\": 80\n                  }\n                ]\n              },\n              \"unit\": \"s\"\n            },\n            \"overrides\": []\n          },\n          \"gridPos\": {\n            \"h\": 8,\n            \"w\": 12,\n            \"x\": 0,\n            \"y\": 9\n          },\n          \"id\": 23,\n          \"options\": {\n            \"legend\": {\n              \"calcs\": [\n                \"mean\",\n                \"max\"\n              ],\n              \"displayMode\": \"table\",\n              \"placement\": \"right\",\n              \"showLegend\": true,\n              \"sortBy\": \"Mean\",\n              \"sortDesc\": true\n            },\n            \"tooltip\": {\n              \"mode\": \"multi\",\n              \"sort\": \"desc\"\n            }\n          },\n          \"targets\": [\n            {\n              \"datasource\": {\n                \"type\": \"prometheus\",\n                \"uid\": \"${DS_PROMETHEUS}\"\n              },\n              \"editorMode\": \"code\",\n              \"expr\": \"topk(15,\\n    label_replace(\\n        traefik_service_request_duration_seconds_sum{service=~\\\"$service.*\\\",protocol=\\\"http\\\"} / \\n          traefik_service_request_duration_seconds_count{service=~\\\"$service.*\\\",protocol=\\\"http\\\"},\\n        \\\"service\\\", \\\"$1\\\", \\\"service\\\", \\\"([^@]+)@.*\\\")\\n)\\n\\n\",\n              \"legendFormat\": \"{{method}}[{{code}}] on {{service}}\",\n              \"range\": true,\n              \"refId\": \"A\"\n            }\n          ],\n          \"title\": \"Top slow services\",\n          \"type\": \"timeseries\"\n        },\n        {\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"${DS_PROMETHEUS}\"\n          },\n          \"description\": \"\",\n          \"fieldConfig\": {\n            \"defaults\": {\n              \"color\": {\n                \"mode\": \"palette-classic\"\n              },\n              \"custom\": {\n                \"axisCenteredZero\": false,\n                \"axisColorMode\": \"text\",\n                \"axisLabel\": \"\",\n                \"axisPlacement\": \"auto\",\n                \"barAlignment\": 0,\n                \"drawStyle\": \"line\",\n                \"fillOpacity\": 0,\n                \"gradientMode\": \"none\",\n                \"hideFrom\": {\n                  \"legend\": false,\n                  \"tooltip\": false,\n                  \"viz\": false\n                },\n                \"lineInterpolation\": \"linear\",\n                \"lineWidth\": 1,\n                \"pointSize\": 5,\n                \"scaleDistribution\": {\n                  \"type\": \"linear\"\n                },\n                \"showPoints\": \"auto\",\n                \"spanNulls\": false,\n                \"stacking\": {\n                  \"group\": \"A\",\n                  \"mode\": \"none\"\n                },\n                \"thresholdsStyle\": {\n                  \"mode\": \"off\"\n                }\n              },\n              \"mappings\": [],\n              \"thresholds\": {\n                \"mode\": \"absolute\",\n                \"steps\": [\n                  {\n                    \"color\": \"green\",\n                    \"value\": null\n                  },\n                  {\n                    \"color\": \"red\",\n                    \"value\": 80\n                  }\n                ]\n              },\n              \"unit\": \"reqps\"\n            },\n            \"overrides\": []\n          },\n          \"gridPos\": {\n            \"h\": 8,\n            \"w\": 12,\n            \"x\": 12,\n            \"y\": 9\n          },\n          \"id\": 5,\n          \"options\": {\n            \"legend\": {\n              \"calcs\": [\n                \"mean\",\n                \"max\"\n              ],\n              \"displayMode\": \"table\",\n              \"placement\": \"right\",\n              \"showLegend\": true,\n              \"sortBy\": \"Mean\",\n              \"sortDesc\": true\n            },\n            \"tooltip\": {\n              \"mode\": \"multi\",\n              \"sort\": \"desc\"\n            }\n          },\n          \"targets\": [\n            {\n              \"datasource\": {\n                \"type\": \"prometheus\",\n                \"uid\": \"${DS_PROMETHEUS}\"\n              },\n              \"editorMode\": \"code\",\n              \"expr\": \"topk(15,\\n    label_replace(\\n        sum by (service,code) \\n          (rate(traefik_service_requests_total{service=~\\\"$service.*\\\",protocol=\\\"http\\\"}[$interval])) > 0,\\n        \\\"service\\\", \\\"$1\\\", \\\"service\\\", \\\"([^@]+)@.*\\\")\\n)\",\n              \"legendFormat\": \"[{{code}}] on {{service}}\",\n              \"range\": true,\n              \"refId\": \"A\"\n            }\n          ],\n          \"title\": \"Most requested services\",\n          \"type\": \"timeseries\"\n        },\n        {\n          \"collapsed\": true,\n          \"gridPos\": {\n            \"h\": 1,\n            \"w\": 24,\n            \"x\": 0,\n            \"y\": 17\n          },\n          \"id\": 11,\n          \"panels\": [\n            {\n              \"datasource\": {\n                \"type\": \"prometheus\",\n                \"uid\": \"${DS_PROMETHEUS}\"\n              },\n              \"description\": \"\",\n              \"fieldConfig\": {\n                \"defaults\": {\n                  \"color\": {\n                    \"mode\": \"palette-classic\"\n                  },\n                  \"custom\": {\n                    \"axisCenteredZero\": false,\n                    \"axisColorMode\": \"text\",\n                    \"axisLabel\": \"\",\n                    \"axisPlacement\": \"auto\",\n                    \"barAlignment\": 0,\n                    \"drawStyle\": \"line\",\n                    \"fillOpacity\": 0,\n                    \"gradientMode\": \"none\",\n                    \"hideFrom\": {\n                      \"legend\": false,\n                      \"tooltip\": false,\n                      \"viz\": false\n                    },\n                    \"lineInterpolation\": \"linear\",\n                    \"lineWidth\": 1,\n                    \"pointSize\": 5,\n                    \"scaleDistribution\": {\n                      \"type\": \"linear\"\n                    },\n                    \"showPoints\": \"auto\",\n                    \"spanNulls\": false,\n                    \"stacking\": {\n                      \"group\": \"A\",\n                      \"mode\": \"none\"\n                    },\n                    \"thresholdsStyle\": {\n                      \"mode\": \"off\"\n                    }\n                  },\n                  \"mappings\": [],\n                  \"thresholds\": {\n                    \"mode\": \"absolute\",\n                    \"steps\": [\n                      {\n                        \"color\": \"green\",\n                        \"value\": null\n                      }\n                    ]\n                  },\n                  \"unit\": \"percentunit\"\n                },\n                \"overrides\": []\n              },\n              \"gridPos\": {\n                \"h\": 8,\n                \"w\": 12,\n                \"x\": 0,\n                \"y\": 18\n              },\n              \"id\": 3,\n              \"options\": {\n                \"legend\": {\n                  \"calcs\": [\n                    \"mean\",\n                    \"max\"\n                  ],\n                  \"displayMode\": \"table\",\n                  \"placement\": \"right\",\n                  \"showLegend\": true,\n                  \"sortBy\": \"Max\",\n                  \"sortDesc\": true\n                },\n                \"tooltip\": {\n                  \"mode\": \"multi\",\n                  \"sort\": \"desc\"\n                }\n              },\n              \"targets\": [\n                {\n                  \"datasource\": {\n                    \"type\": \"prometheus\",\n                    \"uid\": \"${DS_PROMETHEUS}\"\n                  },\n                  \"editorMode\": \"code\",\n                  \"expr\": \"label_replace(\\n  1 - (sum by (service)\\n    (rate(traefik_service_request_duration_seconds_bucket{le=\\\"1.2\\\",service=~\\\"$service.*\\\"}[$interval])) / sum by (service) \\n    (rate(traefik_service_request_duration_seconds_count{service=~\\\"$service.*\\\"}[$interval]))\\n  ) > 0,\\n  \\\"service\\\", \\\"$1\\\", \\\"service\\\", \\\"([^@]+)@.*\\\"\\n)\",\n                  \"legendFormat\": \"{{service}}\",\n                  \"range\": true,\n                  \"refId\": \"A\"\n                }\n              ],\n              \"title\": \"Services failing SLO of 1200ms\",\n              \"type\": \"timeseries\"\n            },\n            {\n              \"datasource\": {\n                \"type\": \"prometheus\",\n                \"uid\": \"${DS_PROMETHEUS}\"\n              },\n              \"description\": \"\",\n              \"fieldConfig\": {\n                \"defaults\": {\n                  \"color\": {\n                    \"mode\": \"palette-classic\"\n                  },\n                  \"custom\": {\n                    \"axisCenteredZero\": false,\n                    \"axisColorMode\": \"text\",\n                    \"axisLabel\": \"\",\n                    \"axisPlacement\": \"auto\",\n                    \"barAlignment\": 0,\n                    \"drawStyle\": \"line\",\n                    \"fillOpacity\": 0,\n                    \"gradientMode\": \"none\",\n                    \"hideFrom\": {\n                      \"legend\": false,\n                      \"tooltip\": false,\n                      \"viz\": false\n                    },\n                    \"lineInterpolation\": \"linear\",\n                    \"lineWidth\": 1,\n                    \"pointSize\": 5,\n                    \"scaleDistribution\": {\n                      \"type\": \"linear\"\n                    },\n                    \"showPoints\": \"auto\",\n                    \"spanNulls\": false,\n                    \"stacking\": {\n                      \"group\": \"A\",\n                      \"mode\": \"none\"\n                    },\n                    \"thresholdsStyle\": {\n                      \"mode\": \"off\"\n                    }\n                  },\n                  \"mappings\": [],\n                  \"thresholds\": {\n                    \"mode\": \"absolute\",\n                    \"steps\": [\n                      {\n                        \"color\": \"green\",\n                        \"value\": null\n                      }\n                    ]\n                  },\n                  \"unit\": \"percentunit\"\n                },\n                \"overrides\": []\n              },\n              \"gridPos\": {\n                \"h\": 8,\n                \"w\": 12,\n                \"x\": 12,\n                \"y\": 18\n              },\n              \"id\": 4,\n              \"options\": {\n                \"legend\": {\n                  \"calcs\": [\n                    \"mean\",\n                    \"max\"\n                  ],\n                  \"displayMode\": \"table\",\n                  \"placement\": \"right\",\n                  \"showLegend\": true,\n                  \"sortBy\": \"Max\",\n                  \"sortDesc\": true\n                },\n                \"tooltip\": {\n                  \"mode\": \"multi\",\n                  \"sort\": \"desc\"\n                }\n              },\n              \"targets\": [\n                {\n                  \"datasource\": {\n                    \"type\": \"prometheus\",\n                    \"uid\": \"${DS_PROMETHEUS}\"\n                  },\n                  \"editorMode\": \"code\",\n                  \"expr\": \"label_replace(\\n  1 - (sum by (service)\\n    (rate(traefik_service_request_duration_seconds_bucket{le=\\\"0.3\\\",service=~\\\"$service.*\\\"}[$interval])) / sum by (service) \\n    (rate(traefik_service_request_duration_seconds_count{service=~\\\"$service.*\\\"}[$interval]))\\n  ) > 0,\\n  \\\"service\\\", \\\"$1\\\", \\\"service\\\", \\\"([^@]+)@.*\\\"\\n)\",\n                  \"legendFormat\": \"{{service}}\",\n                  \"range\": true,\n                  \"refId\": \"A\"\n                }\n              ],\n              \"title\": \"Services failing SLO of 300ms\",\n              \"type\": \"timeseries\"\n            }\n          ],\n          \"title\": \"SLO\",\n          \"type\": \"row\"\n        },\n        {\n          \"collapsed\": false,\n          \"gridPos\": {\n            \"h\": 1,\n            \"w\": 24,\n            \"x\": 0,\n            \"y\": 18\n          },\n          \"id\": 16,\n          \"panels\": [],\n          \"title\": \"HTTP Details\",\n          \"type\": \"row\"\n        },\n        {\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"${DS_PROMETHEUS}\"\n          },\n          \"description\": \"\",\n          \"fieldConfig\": {\n            \"defaults\": {\n              \"color\": {\n                \"mode\": \"palette-classic\"\n              },\n              \"custom\": {\n                \"axisCenteredZero\": false,\n                \"axisColorMode\": \"text\",\n                \"axisLabel\": \"\",\n                \"axisPlacement\": \"auto\",\n                \"barAlignment\": 0,\n                \"drawStyle\": \"line\",\n                \"fillOpacity\": 0,\n                \"gradientMode\": \"none\",\n                \"hideFrom\": {\n                  \"legend\": false,\n                  \"tooltip\": false,\n                  \"viz\": false\n                },\n                \"lineInterpolation\": \"linear\",\n                \"lineWidth\": 1,\n                \"pointSize\": 5,\n                \"scaleDistribution\": {\n                  \"type\": \"linear\"\n                },\n                \"showPoints\": \"auto\",\n                \"spanNulls\": false,\n                \"stacking\": {\n                  \"group\": \"A\",\n                  \"mode\": \"none\"\n                },\n                \"thresholdsStyle\": {\n                  \"mode\": \"off\"\n                }\n              },\n              \"mappings\": [],\n              \"thresholds\": {\n                \"mode\": \"absolute\",\n                \"steps\": [\n                  {\n                    \"color\": \"green\",\n                    \"value\": null\n                  },\n                  {\n                    \"color\": \"red\",\n                    \"value\": 80\n                  }\n                ]\n              },\n              \"unit\": \"reqps\"\n            },\n            \"overrides\": []\n          },\n          \"gridPos\": {\n            \"h\": 12,\n            \"w\": 8,\n            \"x\": 0,\n            \"y\": 19\n          },\n          \"id\": 17,\n          \"options\": {\n            \"legend\": {\n              \"calcs\": [\n                \"mean\",\n                \"max\"\n              ],\n              \"displayMode\": \"table\",\n              \"placement\": \"bottom\",\n              \"showLegend\": true,\n              \"sortBy\": \"Mean\",\n              \"sortDesc\": true\n            },\n            \"tooltip\": {\n              \"mode\": \"multi\",\n              \"sort\": \"desc\"\n            }\n          },\n          \"targets\": [\n            {\n              \"datasource\": {\n                \"type\": \"prometheus\",\n                \"uid\": \"${DS_PROMETHEUS}\"\n              },\n              \"editorMode\": \"code\",\n              \"expr\": \"topk(15,\\n    label_replace(\\n        sum by (service,method,code) \\n          (rate(traefik_service_requests_total{service=~\\\"$service.*\\\",code=~\\\"2..\\\",protocol=\\\"http\\\"}[$interval])) > 0,\\n        \\\"service\\\", \\\"$1\\\", \\\"service\\\", \\\"([^@]+)@.*\\\")\\n)\",\n              \"legendFormat\": \"{{method}}[{{code}}] on {{service}}\",\n              \"range\": true,\n              \"refId\": \"A\"\n            }\n          ],\n          \"title\": \"2xx over $interval\",\n          \"type\": \"timeseries\"\n        },\n        {\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"${DS_PROMETHEUS}\"\n          },\n          \"description\": \"\",\n          \"fieldConfig\": {\n            \"defaults\": {\n              \"color\": {\n                \"mode\": \"palette-classic\"\n              },\n              \"custom\": {\n                \"axisCenteredZero\": false,\n                \"axisColorMode\": \"text\",\n                \"axisGridShow\": true,\n                \"axisLabel\": \"\",\n                \"axisPlacement\": \"auto\",\n                \"barAlignment\": 0,\n                \"drawStyle\": \"line\",\n                \"fillOpacity\": 0,\n                \"gradientMode\": \"none\",\n                \"hideFrom\": {\n                  \"legend\": false,\n                  \"tooltip\": false,\n                  \"viz\": false\n                },\n                \"lineInterpolation\": \"linear\",\n                \"lineWidth\": 1,\n                \"pointSize\": 5,\n                \"scaleDistribution\": {\n                  \"type\": \"linear\"\n                },\n                \"showPoints\": \"auto\",\n                \"spanNulls\": false,\n                \"stacking\": {\n                  \"group\": \"A\",\n                  \"mode\": \"none\"\n                },\n                \"thresholdsStyle\": {\n                  \"mode\": \"off\"\n                }\n              },\n              \"mappings\": [],\n              \"thresholds\": {\n                \"mode\": \"absolute\",\n                \"steps\": [\n                  {\n                    \"color\": \"green\",\n                    \"value\": null\n                  },\n                  {\n                    \"color\": \"red\",\n                    \"value\": 80\n                  }\n                ]\n              },\n              \"unit\": \"reqps\"\n            },\n            \"overrides\": []\n          },\n          \"gridPos\": {\n            \"h\": 12,\n            \"w\": 8,\n            \"x\": 8,\n            \"y\": 19\n          },\n          \"id\": 18,\n          \"options\": {\n            \"legend\": {\n              \"calcs\": [\n                \"mean\",\n                \"max\"\n              ],\n              \"displayMode\": \"table\",\n              \"placement\": \"bottom\",\n              \"showLegend\": true,\n              \"sortBy\": \"Mean\",\n              \"sortDesc\": true\n            },\n            \"tooltip\": {\n              \"mode\": \"multi\",\n              \"sort\": \"desc\"\n            }\n          },\n          \"targets\": [\n            {\n              \"datasource\": {\n                \"type\": \"prometheus\",\n                \"uid\": \"${DS_PROMETHEUS}\"\n              },\n              \"editorMode\": \"code\",\n              \"expr\": \"topk(15,\\n    label_replace(\\n        sum by (service,method,code) \\n          (rate(traefik_service_requests_total{service=~\\\"$service.*\\\",code=~\\\"5..\\\",protocol=\\\"http\\\"}[$interval])) > 0,\\n        \\\"service\\\", \\\"$1\\\", \\\"service\\\", \\\"([^@]+)@.*\\\")\\n)\",\n              \"legendFormat\": \"{{method}}[{{code}}] on {{service}}\",\n              \"range\": true,\n              \"refId\": \"A\"\n            }\n          ],\n          \"title\": \"5xx over $interval\",\n          \"type\": \"timeseries\"\n        },\n        {\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"${DS_PROMETHEUS}\"\n          },\n          \"description\": \"\",\n          \"fieldConfig\": {\n            \"defaults\": {\n              \"color\": {\n                \"mode\": \"palette-classic\"\n              },\n              \"custom\": {\n                \"axisCenteredZero\": false,\n                \"axisColorMode\": \"text\",\n                \"axisGridShow\": true,\n                \"axisLabel\": \"\",\n                \"axisPlacement\": \"auto\",\n                \"barAlignment\": 0,\n                \"drawStyle\": \"line\",\n                \"fillOpacity\": 0,\n                \"gradientMode\": \"none\",\n                \"hideFrom\": {\n                  \"legend\": false,\n                  \"tooltip\": false,\n                  \"viz\": false\n                },\n                \"lineInterpolation\": \"linear\",\n                \"lineWidth\": 1,\n                \"pointSize\": 5,\n                \"scaleDistribution\": {\n                  \"type\": \"linear\"\n                },\n                \"showPoints\": \"auto\",\n                \"spanNulls\": false,\n                \"stacking\": {\n                  \"group\": \"A\",\n                  \"mode\": \"none\"\n                },\n                \"thresholdsStyle\": {\n                  \"mode\": \"off\"\n                }\n              },\n              \"mappings\": [],\n              \"thresholds\": {\n                \"mode\": \"absolute\",\n                \"steps\": [\n                  {\n                    \"color\": \"green\",\n                    \"value\": null\n                  },\n                  {\n                    \"color\": \"red\",\n                    \"value\": 80\n                  }\n                ]\n              },\n              \"unit\": \"reqps\"\n            },\n            \"overrides\": []\n          },\n          \"gridPos\": {\n            \"h\": 12,\n            \"w\": 8,\n            \"x\": 16,\n            \"y\": 19\n          },\n          \"id\": 19,\n          \"options\": {\n            \"legend\": {\n              \"calcs\": [\n                \"mean\",\n                \"max\"\n              ],\n              \"displayMode\": \"table\",\n              \"placement\": \"bottom\",\n              \"showLegend\": true,\n              \"sortBy\": \"Mean\",\n              \"sortDesc\": true\n            },\n            \"tooltip\": {\n              \"mode\": \"multi\",\n              \"sort\": \"desc\"\n            }\n          },\n          \"targets\": [\n            {\n              \"datasource\": {\n                \"type\": \"prometheus\",\n                \"uid\": \"${DS_PROMETHEUS}\"\n              },\n              \"editorMode\": \"code\",\n              \"expr\": \"topk(15,\\n    label_replace(\\n        sum by (service,method,code) \\n          (rate(traefik_service_requests_total{service=~\\\"$service.*\\\",code!~\\\"2..|5..\\\",protocol=\\\"http\\\"}[$interval])) > 0,\\n        \\\"service\\\", \\\"$1\\\", \\\"service\\\", \\\"([^@]+)@.*\\\")\\n)\",\n              \"legendFormat\": \"{{method}}[{{code}}] on {{service}}\",\n              \"range\": true,\n              \"refId\": \"A\"\n            }\n          ],\n          \"title\": \"Other codes over $interval\",\n          \"type\": \"timeseries\"\n        },\n        {\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"${DS_PROMETHEUS}\"\n          },\n          \"description\": \"\",\n          \"fieldConfig\": {\n            \"defaults\": {\n              \"color\": {\n                \"mode\": \"palette-classic\"\n              },\n              \"custom\": {\n                \"axisCenteredZero\": false,\n                \"axisColorMode\": \"text\",\n                \"axisGridShow\": true,\n                \"axisLabel\": \"\",\n                \"axisPlacement\": \"auto\",\n                \"barAlignment\": 0,\n                \"drawStyle\": \"line\",\n                \"fillOpacity\": 0,\n                \"gradientMode\": \"none\",\n                \"hideFrom\": {\n                  \"legend\": false,\n                  \"tooltip\": false,\n                  \"viz\": false\n                },\n                \"lineInterpolation\": \"linear\",\n                \"lineWidth\": 1,\n                \"pointSize\": 5,\n                \"scaleDistribution\": {\n                  \"type\": \"linear\"\n                },\n                \"showPoints\": \"auto\",\n                \"spanNulls\": false,\n                \"stacking\": {\n                  \"group\": \"A\",\n                  \"mode\": \"none\"\n                },\n                \"thresholdsStyle\": {\n                  \"mode\": \"off\"\n                }\n              },\n              \"mappings\": [],\n              \"thresholds\": {\n                \"mode\": \"absolute\",\n                \"steps\": [\n                  {\n                    \"color\": \"green\",\n                    \"value\": null\n                  },\n                  {\n                    \"color\": \"red\",\n                    \"value\": 80\n                  }\n                ]\n              },\n              \"unit\": \"binBps\"\n            },\n            \"overrides\": []\n          },\n          \"gridPos\": {\n            \"h\": 8,\n            \"w\": 12,\n            \"x\": 0,\n            \"y\": 31\n          },\n          \"id\": 20,\n          \"options\": {\n            \"legend\": {\n              \"calcs\": [\n                \"mean\",\n                \"max\"\n              ],\n              \"displayMode\": \"table\",\n              \"placement\": \"right\",\n              \"showLegend\": true,\n              \"sortBy\": \"Mean\",\n              \"sortDesc\": true\n            },\n            \"tooltip\": {\n              \"mode\": \"multi\",\n              \"sort\": \"desc\"\n            }\n          },\n          \"targets\": [\n            {\n              \"datasource\": {\n                \"type\": \"prometheus\",\n                \"uid\": \"${DS_PROMETHEUS}\"\n              },\n              \"editorMode\": \"code\",\n              \"expr\": \"topk(15,\\n    label_replace(\\n        sum by (service,method) \\n          (rate(traefik_service_requests_bytes_total{service=~\\\"$service.*\\\",protocol=\\\"http\\\"}[$interval])) > 0,\\n        \\\"service\\\", \\\"$1\\\", \\\"service\\\", \\\"([^@]+)@.*\\\")\\n)\",\n              \"legendFormat\": \"{{method}} on {{service}}\",\n              \"range\": true,\n              \"refId\": \"A\"\n            }\n          ],\n          \"title\": \"Requests Size\",\n          \"type\": \"timeseries\"\n        },\n        {\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"${DS_PROMETHEUS}\"\n          },\n          \"description\": \"\",\n          \"fieldConfig\": {\n            \"defaults\": {\n              \"color\": {\n                \"mode\": \"palette-classic\"\n              },\n              \"custom\": {\n                \"axisCenteredZero\": false,\n                \"axisColorMode\": \"text\",\n                \"axisGridShow\": true,\n                \"axisLabel\": \"\",\n                \"axisPlacement\": \"auto\",\n                \"barAlignment\": 0,\n                \"drawStyle\": \"line\",\n                \"fillOpacity\": 0,\n                \"gradientMode\": \"none\",\n                \"hideFrom\": {\n                  \"legend\": false,\n                  \"tooltip\": false,\n                  \"viz\": false\n                },\n                \"lineInterpolation\": \"linear\",\n                \"lineWidth\": 1,\n                \"pointSize\": 5,\n                \"scaleDistribution\": {\n                  \"type\": \"linear\"\n                },\n                \"showPoints\": \"auto\",\n                \"spanNulls\": false,\n                \"stacking\": {\n                  \"group\": \"A\",\n                  \"mode\": \"none\"\n                },\n                \"thresholdsStyle\": {\n                  \"mode\": \"off\"\n                }\n              },\n              \"mappings\": [],\n              \"thresholds\": {\n                \"mode\": \"absolute\",\n                \"steps\": [\n                  {\n                    \"color\": \"green\",\n                    \"value\": null\n                  },\n                  {\n                    \"color\": \"red\",\n                    \"value\": 80\n                  }\n                ]\n              },\n              \"unit\": \"binBps\"\n            },\n            \"overrides\": []\n          },\n          \"gridPos\": {\n            \"h\": 8,\n            \"w\": 12,\n            \"x\": 12,\n            \"y\": 31\n          },\n          \"id\": 24,\n          \"options\": {\n            \"legend\": {\n              \"calcs\": [\n                \"mean\",\n                \"max\"\n              ],\n              \"displayMode\": \"table\",\n              \"placement\": \"right\",\n              \"showLegend\": true,\n              \"sortBy\": \"Mean\",\n              \"sortDesc\": true\n            },\n            \"tooltip\": {\n              \"mode\": \"multi\",\n              \"sort\": \"desc\"\n            }\n          },\n          \"targets\": [\n            {\n              \"datasource\": {\n                \"type\": \"prometheus\",\n                \"uid\": \"${DS_PROMETHEUS}\"\n              },\n              \"editorMode\": \"code\",\n              \"expr\": \"topk(15,\\n    label_replace(\\n        sum by (service,method) \\n          (rate(traefik_service_responses_bytes_total{service=~\\\"$service.*\\\",protocol=\\\"http\\\"}[$interval])) > 0,\\n        \\\"service\\\", \\\"$1\\\", \\\"service\\\", \\\"([^@]+)@.*\\\")\\n)\",\n              \"legendFormat\": \"{{method}} on {{service}}\",\n              \"range\": true,\n              \"refId\": \"A\"\n            }\n          ],\n          \"title\": \"Responses Size\",\n          \"type\": \"timeseries\"\n        },\n        {\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"${DS_PROMETHEUS}\"\n          },\n          \"description\": \"\",\n          \"fieldConfig\": {\n            \"defaults\": {\n              \"color\": {\n                \"mode\": \"palette-classic\"\n              },\n              \"custom\": {\n                \"axisCenteredZero\": false,\n                \"axisColorMode\": \"text\",\n                \"axisLabel\": \"\",\n                \"axisPlacement\": \"auto\",\n                \"barAlignment\": 0,\n                \"drawStyle\": \"line\",\n                \"fillOpacity\": 0,\n                \"gradientMode\": \"none\",\n                \"hideFrom\": {\n                  \"legend\": false,\n                  \"tooltip\": false,\n                  \"viz\": false\n                },\n                \"lineInterpolation\": \"linear\",\n                \"lineWidth\": 1,\n                \"pointSize\": 5,\n                \"scaleDistribution\": {\n                  \"type\": \"linear\"\n                },\n                \"showPoints\": \"auto\",\n                \"spanNulls\": false,\n                \"stacking\": {\n                  \"group\": \"A\",\n                  \"mode\": \"none\"\n                },\n                \"thresholdsStyle\": {\n                  \"mode\": \"off\"\n                }\n              },\n              \"mappings\": [],\n              \"thresholds\": {\n                \"mode\": \"absolute\",\n                \"steps\": [\n                  {\n                    \"color\": \"green\",\n                    \"value\": null\n                  },\n                  {\n                    \"color\": \"red\",\n                    \"value\": 80\n                  }\n                ]\n              },\n              \"unit\": \"short\"\n            },\n            \"overrides\": []\n          },\n          \"gridPos\": {\n            \"h\": 8,\n            \"w\": 12,\n            \"x\": 12,\n            \"y\": 39\n          },\n          \"id\": 21,\n          \"options\": {\n            \"legend\": {\n              \"calcs\": [\n                \"mean\",\n                \"max\"\n              ],\n              \"displayMode\": \"table\",\n              \"placement\": \"right\",\n              \"showLegend\": true,\n              \"sortBy\": \"Max\",\n              \"sortDesc\": true\n            },\n            \"tooltip\": {\n              \"mode\": \"multi\",\n              \"sort\": \"desc\"\n            }\n          },\n          \"targets\": [\n            {\n              \"datasource\": {\n                \"type\": \"prometheus\",\n                \"uid\": \"${DS_PROMETHEUS}\"\n              },\n              \"editorMode\": \"code\",\n              \"expr\": \"sum(traefik_open_connections{entrypoint=~\\\"$entrypoint\\\"}) by (entrypoint)\\n\",\n              \"legendFormat\": \"{{entrypoint}}\",\n              \"range\": true,\n              \"refId\": \"A\"\n            }\n          ],\n          \"title\": \"Connections per Entrypoint\",\n          \"type\": \"timeseries\"\n        }\n      ],\n      \"refresh\": false,\n      \"schemaVersion\": 37,\n      \"style\": \"dark\",\n      \"tags\": [],\n      \"templating\": {\n        \"list\": [\n          {\n            \"current\": {\n              \"selected\": false,\n              \"text\": \"Prometheus\",\n              \"value\": \"Prometheus\"\n            },\n            \"hide\": 0,\n            \"includeAll\": false,\n            \"multi\": false,\n            \"name\": \"DS_PROMETHEUS\",\n            \"label\": \"datasource\",\n            \"options\": [],\n            \"query\": \"prometheus\",\n            \"refresh\": 1,\n            \"regex\": \"\",\n            \"skipUrlSync\": false,\n            \"type\": \"datasource\"\n          },\n          {\n            \"current\": {},\n            \"datasource\": {\n              \"type\": \"prometheus\",\n              \"uid\": \"${DS_PROMETHEUS}\"\n            },\n            \"definition\": \"label_values(traefik_open_connections, entrypoint)\",\n            \"hide\": 0,\n            \"includeAll\": true,\n            \"multi\": false,\n            \"name\": \"entrypoint\",\n            \"options\": [],\n            \"query\": {\n              \"query\": \"label_values(traefik_open_connections, entrypoint)\",\n              \"refId\": \"StandardVariableQuery\"\n            },\n            \"refresh\": 1,\n            \"regex\": \"\",\n            \"skipUrlSync\": false,\n            \"sort\": 0,\n            \"type\": \"query\"\n          },\n          {\n            \"auto\": true,\n            \"auto_count\": 30,\n            \"auto_min\": \"1m\",\n            \"current\": {\n              \"selected\": false,\n              \"text\": \"auto\",\n              \"value\": \"$__auto_interval_interval\"\n            },\n            \"hide\": 0,\n            \"name\": \"interval\",\n            \"options\": [\n              {\n                \"selected\": true,\n                \"text\": \"auto\",\n                \"value\": \"$__auto_interval_interval\"\n              },\n              {\n                \"selected\": false,\n                \"text\": \"1m\",\n                \"value\": \"1m\"\n              },\n              {\n                \"selected\": false,\n                \"text\": \"5m\",\n                \"value\": \"5m\"\n              },\n              {\n                \"selected\": false,\n                \"text\": \"10m\",\n                \"value\": \"10m\"\n              },\n              {\n                \"selected\": false,\n                \"text\": \"30m\",\n                \"value\": \"30m\"\n              },\n              {\n                \"selected\": false,\n                \"text\": \"1h\",\n                \"value\": \"1h\"\n              },\n              {\n                \"selected\": false,\n                \"text\": \"2h\",\n                \"value\": \"2h\"\n              },\n              {\n                \"selected\": false,\n                \"text\": \"4h\",\n                \"value\": \"4h\"\n              },\n              {\n                \"selected\": false,\n                \"text\": \"8h\",\n                \"value\": \"8h\"\n              }\n            ],\n            \"query\": \"1m,5m,10m,30m,1h,2h,4h,8h\",\n            \"refresh\": 2,\n            \"skipUrlSync\": false,\n            \"type\": \"interval\"\n          },\n          {\n            \"current\": {},\n            \"datasource\": {\n              \"type\": \"prometheus\",\n              \"uid\": \"${DS_PROMETHEUS}\"\n            },\n            \"definition\": \"label_values(traefik_service_requests_total, service)\",\n            \"hide\": 0,\n            \"includeAll\": true,\n            \"multi\": false,\n            \"name\": \"service\",\n            \"options\": [],\n            \"query\": {\n              \"query\": \"label_values(traefik_service_requests_total, service)\",\n              \"refId\": \"StandardVariableQuery\"\n            },\n            \"refresh\": 2,\n            \"regex\": \"/([^@]+)@.*/\",\n            \"skipUrlSync\": false,\n            \"sort\": 1,\n            \"type\": \"query\"\n          }\n        ]\n      },\n      \"time\": {\n        \"from\": \"now-6h\",\n        \"to\": \"now\"\n      },\n      \"timepicker\": {},\n      \"timezone\": \"\",\n      \"title\": \"Traefik Official Kubernetes Dashboard\",\n      \"uid\": \"n5bu_kv4k\",\n      \"version\": 7,\n      \"weekStart\": \"\"\n    }\n    \n    {% endraw %}\n"
       releaseName: traefik-dashboards
       targetNamespace: traefik
-  66: |
+  70: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: Manifests
     metadata:
@@ -2176,7 +2280,7 @@ templated manifests should match snapshot:
             {% endraw %}
       releaseName: traefik-alerts
       targetNamespace: traefik
-  67: |
+  71: |
     raw: |
       DEPRECATION NOTICE:
 
@@ -2197,7 +2301,7 @@ templated manifests should match snapshot:
           process for capi-helm-charts.
         - Setting .Values.addons.ingress.enabled=true therefore no longer guarantees to install
           a functioning NGINX Ingress controller.
-  68: |
+  72: |
     apiVersion: apps/v1
     kind: Deployment
     metadata:
@@ -2264,7 +2368,7 @@ templated manifests should match snapshot:
             - name: kubeconfig
               secret:
                 secretName: RELEASE-NAME-kubeconfig
-  69: |
+  73: |
     apiVersion: rbac.authorization.k8s.io/v1
     kind: Role
     metadata:
@@ -2296,7 +2400,7 @@ templated manifests should match snapshot:
           - get
           - patch
           - update
-  70: |
+  74: |
     apiVersion: rbac.authorization.k8s.io/v1
     kind: RoleBinding
     metadata:
@@ -2315,7 +2419,7 @@ templated manifests should match snapshot:
       - kind: ServiceAccount
         name: RELEASE-NAME-autoscaler
         namespace: NAMESPACE
-  71: |
+  75: |
     apiVersion: v1
     kind: ServiceAccount
     metadata:
@@ -2326,7 +2430,7 @@ templated manifests should match snapshot:
         capi.stackhpc.com/managed-by: Helm
         helm.sh/chart: openstack-cluster-0.1.0
       name: RELEASE-NAME-autoscaler
-  72: |
+  76: |
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta2
     kind: OpenStackCluster
     metadata:
@@ -2352,7 +2456,7 @@ templated manifests should match snapshot:
         allowAllInClusterTraffic: true
       managedSubnets:
         - cidr: 192.168.3.0/24
-  73: |
+  77: |
     apiVersion: cluster.x-k8s.io/v1beta2
     kind: Cluster
     metadata:
@@ -2380,7 +2484,7 @@ templated manifests should match snapshot:
         apiGroup: infrastructure.cluster.x-k8s.io
         kind: OpenStackCluster
         name: RELEASE-NAME
-  74: |
+  78: |
     apiVersion: controlplane.cluster.x-k8s.io/v1beta2
     kind: KubeadmControlPlane
     metadata:
@@ -2551,7 +2655,7 @@ templated manifests should match snapshot:
             maxSurge: 1
           type: RollingUpdate
       version: v1.36.2
-  75: |
+  79: |
     apiVersion: cluster.x-k8s.io/v1beta2
     kind: MachineHealthCheck
     metadata:
@@ -2580,7 +2684,7 @@ templated manifests should match snapshot:
         matchLabels:
           capi.stackhpc.com/cluster: RELEASE-NAME
           capi.stackhpc.com/component: control-plane
-  76: |
+  80: |
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta2
     kind: OpenStackMachineTemplate
     metadata:
@@ -2606,7 +2710,7 @@ templated manifests should match snapshot:
           image:
             filter:
               name: ubuntu-noble-kube-v1.36.2
-  77: |
+  81: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -2622,7 +2726,7 @@ templated manifests should match snapshot:
         apiVersion: apiserver.config.k8s.io/v1
         kind: AdmissionConfiguration
         plugins: []
-  78: |
+  82: |
     apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
     kind: KubeadmConfigTemplate
     metadata:
@@ -2722,7 +2826,7 @@ templated manifests should match snapshot:
               CONTENT
               systemctl restart containerd
               EOF
-  79: |
+  83: |
     apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
     kind: KubeadmConfigTemplate
     metadata:
@@ -2818,7 +2922,7 @@ templated manifests should match snapshot:
               CONTENT
               systemctl restart containerd
               EOF
-  80: |
+  84: |
     apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
     kind: KubeadmConfigTemplate
     metadata:
@@ -2910,7 +3014,7 @@ templated manifests should match snapshot:
               CONTENT
               systemctl restart containerd
               EOF
-  81: |
+  85: |
     apiVersion: cluster.x-k8s.io/v1beta2
     kind: MachineDeployment
     metadata:
@@ -2962,7 +3066,7 @@ templated manifests should match snapshot:
             kind: OpenStackMachineTemplate
             name: RELEASE-NAME-group-1-0ba6595d
           version: v1.36.2
-  82: |
+  86: |
     apiVersion: cluster.x-k8s.io/v1beta2
     kind: MachineDeployment
     metadata:
@@ -3015,7 +3119,7 @@ templated manifests should match snapshot:
             kind: OpenStackMachineTemplate
             name: RELEASE-NAME-group-2-473e2f89
           version: v1.36.2
-  83: |
+  87: |
     apiVersion: cluster.x-k8s.io/v1beta2
     kind: MachineDeployment
     metadata:
@@ -3068,7 +3172,7 @@ templated manifests should match snapshot:
             kind: OpenStackMachineTemplate
             name: RELEASE-NAME-group-3-473e2f89
           version: v1.36.2
-  84: |
+  88: |
     apiVersion: cluster.x-k8s.io/v1beta2
     kind: MachineHealthCheck
     metadata:
@@ -3099,7 +3203,7 @@ templated manifests should match snapshot:
           capi.stackhpc.com/cluster: RELEASE-NAME
           capi.stackhpc.com/component: worker
           capi.stackhpc.com/node-group: group-1
-  85: |
+  89: |
     apiVersion: cluster.x-k8s.io/v1beta2
     kind: MachineHealthCheck
     metadata:
@@ -3130,7 +3234,7 @@ templated manifests should match snapshot:
           capi.stackhpc.com/cluster: RELEASE-NAME
           capi.stackhpc.com/component: worker
           capi.stackhpc.com/node-group: group-2
-  86: |
+  90: |
     apiVersion: cluster.x-k8s.io/v1beta2
     kind: MachineHealthCheck
     metadata:
@@ -3161,7 +3265,7 @@ templated manifests should match snapshot:
           capi.stackhpc.com/cluster: RELEASE-NAME
           capi.stackhpc.com/component: worker
           capi.stackhpc.com/node-group: group-3
-  87: |
+  91: |
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta2
     kind: OpenStackMachineTemplate
     metadata:
@@ -3188,7 +3292,7 @@ templated manifests should match snapshot:
           image:
             filter:
               name: ubuntu-noble-kube-v1.36.2
-  88: |
+  92: |
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta2
     kind: OpenStackMachineTemplate
     metadata:
@@ -3215,7 +3319,7 @@ templated manifests should match snapshot:
           image:
             filter:
               name: ubuntu-noble-kube-v1.36.2
-  89: |
+  93: |
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta2
     kind: OpenStackMachineTemplate
     metadata:
@@ -3242,7 +3346,7 @@ templated manifests should match snapshot:
           image:
             filter:
               name: ubuntu-noble-kube-v1.36.2
-  90: |
+  94: |
     apiVersion: v1
     kind: Secret
     metadata:
