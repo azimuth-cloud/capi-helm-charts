@@ -28,10 +28,9 @@ jobs:
             type: github
             repo: kubernetes-sigs/cluster-api
 
-          - key: cluster-api-janitor-openstack
-            type: helm
-            repo_url: https://azimuth-cloud.github.io/cluster-api-janitor-openstack
-            chart_name: cluster-api-janitor-openstack
+          - key: capi-janitor-openstack-go
+            type: github
+            repo: azimuth-cloud/capi-janitor-openstack-go
 
           - key: cluster-api-provider-openstack
             type: github
@@ -72,19 +71,52 @@ jobs:
         uses: azimuth-cloud/github-actions/github-latest-release@master
         with:
           repository: ${{ matrix.repo }}
+          prereleases: "no"
         if: ${{ matrix.type == 'github' }}
 
       - name: Get next version from relevant outputs
         id: next
-        run: >-
+        run: |
+          if [[ "$DEPENDENCY_KEY" == "capi-janitor-openstack-go" ]]; then
+            # Also reject prerelease tags when GitHub release metadata is incorrect.
+            stable_tag='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+            if [[ ! "$NEXT_VERSION" =~ $stable_tag ]]; then
+              echo "::error::Go Janitor updates require a stable vMAJOR.MINOR.PATCH release" >&2
+              exit 1
+            fi
+            NEXT_VERSION="${NEXT_VERSION#v}"
+            echo "helm-version=$(jq -er '.helm' dependencies.json)" >> "$GITHUB_OUTPUT"
+          fi
           echo "version=$NEXT_VERSION" >> "$GITHUB_OUTPUT"
         env:
+          DEPENDENCY_KEY: ${{ matrix.key }}
           NEXT_VERSION: >-
             ${{
               matrix.type == 'helm' &&
                 steps.helm-version.outputs.version ||
                 steps.github-version.outputs.version
             }}
+
+      - name: Set up Helm for Go Janitor release checks
+        uses: azure/setup-helm@dda3372f752e03dde6b3237bc9431cdc2f7a02a2 # v5.0.0
+        with:
+          version: ${{ steps.next.outputs.helm-version }}
+        if: ${{ matrix.key == 'capi-janitor-openstack-go' }}
+
+      - name: Check the published Go Janitor chart
+        if: ${{ matrix.key == 'capi-janitor-openstack-go' }}
+        env:
+          CHART_VERSION: ${{ steps.next.outputs.version }}
+        run: |
+          chart=$(helm show chart \
+            oci://quay.io/azimuth/cluster-api-janitor-openstack-charts/cluster-api-janitor-openstack \
+            --version "$CHART_VERSION")
+          version=$(awk '$1 == "version:" { gsub(/["\047]/, "", $2); print $2 }' <<< "$chart")
+          app_version=$(awk '$1 == "appVersion:" { gsub(/["\047]/, "", $2); print $2 }' <<< "$chart")
+          if [[ "$version" != "$CHART_VERSION" || "$app_version" != "v$CHART_VERSION" ]]; then
+            echo "::error::Published Go Janitor chart version or appVersion does not match the release" >&2
+            exit 1
+          fi
 
       - name: Update dependency key
         uses: azimuth-cloud/github-actions/config-update@master
