@@ -2020,7 +2020,7 @@ templated manifests should match snapshot:
       chart:
         name: traefik
         repo: https://traefik.github.io/charts
-        version: 43.3.0
+        version: 43.3.1
       clusterName: RELEASE-NAME
       releaseName: traefik
       targetNamespace: traefik
