@@ -263,7 +263,7 @@ ingress:
     chart:
       repo: https://traefik.github.io/charts
       name: traefik
-      version: 43.3.0
+      version: 43.3.1
     release:
       namespace: traefik
       values: {}
