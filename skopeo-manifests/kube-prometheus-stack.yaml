@@ -5,13 +5,13 @@ docker.io:
 ghcr.io:
   images:
     jkroepke/kube-webhook-certgen:
-    - 1.11.2
+    - 1.11.3
 quay.io:
   images:
     kiwigrid/k8s-sidecar:
-    - 2.14.3
+    - 2.18.0
     prometheus-operator/prometheus-operator:
-    - v0.95.2
+    - v0.96.0
     prometheus/alertmanager:
     - v0.35.1-distroless
     prometheus/node-exporter:
