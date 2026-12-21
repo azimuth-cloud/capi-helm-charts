@@ -313,6 +313,37 @@ templated manifests should match snapshot:
                 matchLabels:
                   app.kubernetes.io/name: cni-calico-monitoring
                   app.kubernetes.io/component: kube-controllers
+            ---
+            # Allow prometheus to access calico's monitoring endpoints.
+            # https://github.com/projectcalico/calico/issues/13700
+            apiVersion: projectcalico.org/v3
+            kind: Tier
+            metadata:
+              name: cni-calico-monitoring
+            spec:
+              # The calico-system tier has order 100
+              order: 50
+              defaultAction: Pass
+            ---
+            apiVersion: projectcalico.org/v3
+            kind: NetworkPolicy
+            metadata:
+              name: cni-calico-monitoring.kube-controllers
+              namespace: calico-system
+            spec:
+              tier: cni-calico-monitoring
+              selector: k8s-app == 'calico-kube-controllers'
+              types:
+                - Ingress
+              ingress:
+                - action: Allow
+                  protocol: TCP
+                  source:
+                    namespaceSelector: projectcalico.org/name == 'monitoring-system'
+                    selector: app.kubernetes.io/name == 'prometheus'
+                  destination:
+                    ports:
+                      - 9094
         - template: |
             apiVersion: v1
             kind: Service
