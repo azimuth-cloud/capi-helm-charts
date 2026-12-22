@@ -6,6 +6,46 @@ templated manifests should match snapshot:
       labels:
         addons.stackhpc.com/watch: ""
         capi.stackhpc.com/cluster: RELEASE-NAME
+        capi.stackhpc.com/component: cert-manager
+        capi.stackhpc.com/managed-by: Helm
+        helm.sh/chart: addons-0.1.0
+      name: RELEASE-NAME-cert-manager-config
+    stringData:
+      overrides: |
+        crds:
+          enabled: true
+  2: |
+    apiVersion: addons.stackhpc.com/v1alpha1
+    kind: HelmRelease
+    metadata:
+      annotations:
+        argocd.argoproj.io/sync-options: ControllerReferencesOnly=true
+      labels:
+        capi.stackhpc.com/cluster: RELEASE-NAME
+        capi.stackhpc.com/component: cert-manager
+        capi.stackhpc.com/managed-by: Helm
+        helm.sh/chart: addons-0.1.0
+      name: RELEASE-NAME-cert-manager
+    spec:
+      bootstrap: true
+      chart:
+        name: cert-manager
+        repo: https://charts.jetstack.io
+        version: v1.17.0
+      clusterName: RELEASE-NAME
+      releaseName: cert-manager
+      targetNamespace: cert-manager
+      valuesSources:
+        - secret:
+            key: overrides
+            name: RELEASE-NAME-cert-manager-config
+  3: |
+    apiVersion: v1
+    kind: Secret
+    metadata:
+      labels:
+        addons.stackhpc.com/watch: ""
+        capi.stackhpc.com/cluster: RELEASE-NAME
         capi.stackhpc.com/component: cni-calico
         capi.stackhpc.com/managed-by: Helm
         helm.sh/chart: addons-0.1.0
@@ -31,7 +71,7 @@ templated manifests should match snapshot:
       overrides: |
         nodeSelector:
           node-role.kubernetes.io/control-plane: ""
-  2: |
+  4: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: HelmRelease
     metadata:
@@ -57,7 +97,7 @@ templated manifests should match snapshot:
         - secret:
             key: overrides
             name: RELEASE-NAME-cni-calico-config
-  3: |
+  5: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: Manifests
     metadata:
@@ -140,7 +180,7 @@ templated manifests should match snapshot:
               backoffLimit: 4
       releaseName: cni-calico-crds
       targetNamespace: tigera-operator
-  4: |
+  6: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: Manifests
     metadata:
@@ -157,7 +197,7 @@ templated manifests should match snapshot:
         - template: "---\napiVersion: projectcalico.org/v3\nkind: GlobalNetworkPolicy\nmetadata:\n  name: default.RELEASE-NAME-deny-egress\nspec:\n  order: 10\n  namespaceSelector: kubernetes.io/metadata.name != 'openstack-system'\n  types:\n    - Egress\n  egress:\n    - action: Deny\n      ipVersion: 4\n      destination:\n        nets:\n          - 169.254.169.254/32\n        \n    - action: Deny\n      ipVersion: 6\n      destination:\n        nets:\n          - fe80::a9fe:a9fe/128\n        \n---\napiVersion: projectcalico.org/v3\nkind: GlobalNetworkPolicy\nmetadata:\n  name: default.RELEASE-NAME-allow-global-egress\nspec:\n  order: 20\n  types:\n    - Egress\n  egress:\n    - action: Allow\n      ipVersion: 4\n      destination:\n        nets:\n          - 0.0.0.0/0\n        \n    - action: Allow\n      ipVersion: 6\n      destination:\n        nets:\n          - ::/0\n        \n"
       releaseName: cni-calico-metadata-global-netpolicy
       targetNamespace: tigera-operator
-  5: |
+  7: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -171,7 +211,7 @@ templated manifests should match snapshot:
     stringData:
       overrides: |
         {}
-  6: |
+  8: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: HelmRelease
     metadata:
@@ -194,7 +234,7 @@ templated manifests should match snapshot:
         - secret:
             key: overrides
             name: RELEASE-NAME-etcd-defrag-config
-  7: |
+  9: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -238,7 +278,7 @@ templated manifests should match snapshot:
           deploy: false
       overrides: |
         {}
-  8: |
+  10: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: HelmRelease
     metadata:
@@ -264,7 +304,7 @@ templated manifests should match snapshot:
         - secret:
             key: overrides
             name: RELEASE-NAME-mellanox-network-operator-config
-  9: |
+  11: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -285,7 +325,7 @@ templated manifests should match snapshot:
           maxUnavailable: 1
       overrides: |
         {}
-  10: |
+  12: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: HelmRelease
     metadata:
@@ -311,7 +351,7 @@ templated manifests should match snapshot:
         - secret:
             key: overrides
             name: RELEASE-NAME-metrics-server-config
-  11: |
+  13: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -350,7 +390,7 @@ templated manifests should match snapshot:
                   - vendor
       overrides: |
         {}
-  12: |
+  14: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: HelmRelease
     metadata:
@@ -376,7 +416,7 @@ templated manifests should match snapshot:
         - secret:
             key: overrides
             name: RELEASE-NAME-node-feature-discovery-config
-  13: |
+  15: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -393,7 +433,7 @@ templated manifests should match snapshot:
           enabled: false
       overrides: |
         {}
-  14: |
+  16: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: HelmRelease
     metadata:
@@ -419,7 +459,7 @@ templated manifests should match snapshot:
         - secret:
             key: overrides
             name: RELEASE-NAME-node-problem-detector-config
-  15: |
+  17: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -462,7 +502,7 @@ templated manifests should match snapshot:
         dcgmExporter:
           serviceMonitor:
             enabled: true
-  16: |
+  18: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: HelmRelease
     metadata:
@@ -488,7 +528,7 @@ templated manifests should match snapshot:
         - secret:
             key: overrides
             name: RELEASE-NAME-nvidia-gpu-operator-config
-  17: |
+  19: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -519,7 +559,7 @@ templated manifests should match snapshot:
             effect: NoSchedule
       overrides: |
         {}
-  18: |
+  20: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: HelmRelease
     metadata:
@@ -545,7 +585,7 @@ templated manifests should match snapshot:
         - secret:
             key: overrides
             name: RELEASE-NAME-ccm-openstack-config
-  19: |
+  21: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: Manifests
     metadata:
@@ -562,7 +602,7 @@ templated manifests should match snapshot:
         - template: "apiVersion: v1\nkind: Secret\nmetadata:\n  name: cloud-config\ndata:\n  {{ cloud_identity.data | toyaml | indent(2) }}\nstringData:\n  cloud.conf: |\n    [Global]\n    use-clouds=true\n    clouds-file=/etc/config/clouds.yaml\n    cloud=openstack\n{%- if \"cacert\" in cloud_identity.data %}\n    ca-file=/etc/config/cacert\n{%- else %}\n    tls-insecure=true\n{%- endif %}\n    [Networking]\n    internal-network-name={{ infra_cluster.status.network.name }}\n    [LoadBalancer]\n  {%- if \"externalNetwork\" in infra_cluster.status %}\n    floating-network-id={{ infra_cluster.status.externalNetwork.id }}\n  {%- endif %}\n    [BlockStorage]\n    ignore-volume-az=true\n    \n"
       releaseName: cloud-config
       targetNamespace: openstack-system
-  20: |
+  22: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -606,7 +646,7 @@ templated manifests should match snapshot:
               tolerations:
               - effect: NoSchedule
                 key: node-role.kubernetes.io/control-plane
-  21: |
+  23: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: HelmRelease
     metadata:
@@ -632,7 +672,7 @@ templated manifests should match snapshot:
         - secret:
             key: overrides
             name: RELEASE-NAME-csi-cinder-config
-  22: |
+  24: |
     apiVersion: addons.stackhpc.com/v1alpha1
     kind: Manifests
     metadata:
@@ -661,7 +701,7 @@ templated manifests should match snapshot:
             volumeBindingMode: WaitForFirstConsumer
       releaseName: csi-cinder-storageclass
       targetNamespace: openstack-system
-  23: |
+  25: |
     raw: |
       DEPRECATION NOTICE:
 
@@ -682,7 +722,7 @@ templated manifests should match snapshot:
           process for capi-helm-charts.
         - Setting .Values.addons.ingress.enabled=true therefore no longer guarantees to install
           a functioning NGINX Ingress controller.
-  24: |
+  26: |
     apiVersion: apps/v1
     kind: Deployment
     metadata:
@@ -749,7 +789,7 @@ templated manifests should match snapshot:
             - name: kubeconfig
               secret:
                 secretName: RELEASE-NAME-kubeconfig
-  25: |
+  27: |
     apiVersion: rbac.authorization.k8s.io/v1
     kind: Role
     metadata:
@@ -781,7 +821,7 @@ templated manifests should match snapshot:
           - get
           - patch
           - update
-  26: |
+  28: |
     apiVersion: rbac.authorization.k8s.io/v1
     kind: RoleBinding
     metadata:
@@ -800,7 +840,7 @@ templated manifests should match snapshot:
       - kind: ServiceAccount
         name: RELEASE-NAME-autoscaler
         namespace: NAMESPACE
-  27: |
+  29: |
     apiVersion: v1
     kind: ServiceAccount
     metadata:
@@ -811,7 +851,7 @@ templated manifests should match snapshot:
         capi.stackhpc.com/managed-by: Helm
         helm.sh/chart: openstack-cluster-0.1.0
       name: RELEASE-NAME-autoscaler
-  28: |
+  30: |
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta2
     kind: OpenStackCluster
     metadata:
@@ -837,7 +877,7 @@ templated manifests should match snapshot:
         allowAllInClusterTraffic: true
       managedSubnets:
         - cidr: 192.168.3.0/24
-  29: |
+  31: |
     apiVersion: cluster.x-k8s.io/v1beta2
     kind: Cluster
     metadata:
@@ -865,7 +905,7 @@ templated manifests should match snapshot:
         apiGroup: infrastructure.cluster.x-k8s.io
         kind: OpenStackCluster
         name: RELEASE-NAME
-  30: |
+  32: |
     apiVersion: controlplane.cluster.x-k8s.io/v1beta2
     kind: KubeadmControlPlane
     metadata:
@@ -1053,7 +1093,7 @@ templated manifests should match snapshot:
             maxSurge: 1
           type: RollingUpdate
       version: v1.36.2
-  31: |
+  33: |
     apiVersion: cluster.x-k8s.io/v1beta2
     kind: MachineHealthCheck
     metadata:
@@ -1082,7 +1122,7 @@ templated manifests should match snapshot:
         matchLabels:
           capi.stackhpc.com/cluster: RELEASE-NAME
           capi.stackhpc.com/component: control-plane
-  32: |
+  34: |
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta2
     kind: OpenStackMachineTemplate
     metadata:
@@ -1108,7 +1148,7 @@ templated manifests should match snapshot:
           image:
             filter:
               name: flatcar-stable-3975-2-0
-  33: |
+  35: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -1124,7 +1164,7 @@ templated manifests should match snapshot:
         apiVersion: apiserver.config.k8s.io/v1
         kind: AdmissionConfiguration
         plugins: []
-  34: |
+  36: |
     apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
     kind: KubeadmConfigTemplate
     metadata:
@@ -1233,7 +1273,7 @@ templated manifests should match snapshot:
             - export COREOS_OPENSTACK_HOSTNAME=${COREOS_OPENSTACK_HOSTNAME%.*}
             - envsubst < /etc/kubeadm.yml > /etc/kubeadm.yml.tmp
             - mv /etc/kubeadm.yml.tmp /etc/kubeadm.yml
-  35: |
+  37: |
     apiVersion: cluster.x-k8s.io/v1beta2
     kind: MachineDeployment
     metadata:
@@ -1285,7 +1325,7 @@ templated manifests should match snapshot:
             kind: OpenStackMachineTemplate
             name: RELEASE-NAME-group-1-c64e8ea0
           version: v1.36.2
-  36: |
+  38: |
     apiVersion: cluster.x-k8s.io/v1beta2
     kind: MachineHealthCheck
     metadata:
@@ -1316,7 +1356,7 @@ templated manifests should match snapshot:
           capi.stackhpc.com/cluster: RELEASE-NAME
           capi.stackhpc.com/component: worker
           capi.stackhpc.com/node-group: group-1
-  37: |
+  39: |
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta2
     kind: OpenStackMachineTemplate
     metadata:
@@ -1343,7 +1383,7 @@ templated manifests should match snapshot:
           image:
             filter:
               name: flatcar-stable-3975-2-0
-  38: |
+  40: |
     apiVersion: v1
     kind: Secret
     metadata:
