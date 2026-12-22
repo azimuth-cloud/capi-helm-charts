@@ -1454,6 +1454,12 @@ templated manifests should match snapshot:
         helm.sh/chart: addons-0.1.0
       name: RELEASE-NAME-otel-operator-config
     stringData:
+      defaults: |
+        admissionWebhooks:
+          certManager:
+            enabled: false
+          autoGenerateCert:
+            enabled: true
       overrides: |
         {}
   45: |
@@ -1476,6 +1482,9 @@ templated manifests should match snapshot:
       releaseName: otel-operator
       targetNamespace: opentelemetry
       valuesSources:
+        - secret:
+            key: defaults
+            name: RELEASE-NAME-otel-operator-config
         - secret:
             key: overrides
             name: RELEASE-NAME-otel-operator-config
