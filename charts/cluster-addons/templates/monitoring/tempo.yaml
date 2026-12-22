@@ -1,0 +1,68 @@
+{{-
+  if and
+    .Values.monitoring.enabled
+    .Values.monitoring.otelCollector.enabled
+}}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ include "cluster-addons.componentName" (list . "tempo") }}-config
+  labels:
+    {{- include "cluster-addons.componentLabels" (list . "tempo") | nindent 4 }}
+    addons.stackhpc.com/watch: ""
+stringData:
+  defaults: |
+    persistence:
+      enabled: true
+      size: 20Gi
+  overrides: |
+    {{- toYaml .Values.monitoring.otelOperator.release.values | nindent 4 }}
+---
+apiVersion: addons.stackhpc.com/v1alpha1
+kind: HelmRelease
+metadata:
+  name: {{ include "cluster-addons.componentName" (list . "tempo") }}
+  labels: {{ include "cluster-addons.componentLabels" (list . "tempo") | nindent 4 }}
+spec:
+  clusterName: {{ include "cluster-addons.clusterName" . }}
+  bootstrap: true
+  chart: {{ toYaml .Values.monitoring.tempo.chart | nindent 4 }}
+  targetNamespace: {{ .Values.monitoring.tempo.release.namespace }}
+  releaseName: otel-operator
+  valuesSources:
+    - secret:
+        name: {{ include "cluster-addons.componentName" (list . "tempo") }}-config
+        key: overrides
+---
+apiVersion: addons.stackhpc.com/v1alpha1
+kind: Manifests
+metadata:
+  name: {{ include "cluster-addons.componentName" (list . "tempo-dashboards") }}
+  labels: {{ include "cluster-addons.componentLabels" (list . "tempo-dashboards") | nindent 4 }}
+spec:
+  clusterName: {{ include "cluster-addons.clusterName" . }}
+  bootstrap: true
+  targetNamespace: {{ .Values.monitoring.tempo.release.namespace }}
+  releaseName: tempo-dashboards
+  manifestSources:
+    - template: |
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: tempo-grafana-datasource
+          labels:
+            grafana_datasource: "1"
+        data:
+          tempo-datasource.yaml: |-
+            apiVersion: 1
+            datasources:
+              - name: Tempo
+                type: tempo
+                {{- with .Values.monitoring.tempo }}
+                url: http://{{ .chart.name }}.{{ .release.namespace }}:3100
+                {{- end }}
+                access: proxy
+                version: 1
+                isDefault: false
+{{- end }}
