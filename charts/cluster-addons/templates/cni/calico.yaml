@@ -191,6 +191,30 @@ spec:
 {{- end }}
 {{- if .Values.monitoring.enabled }}
 ---
+# Seperate release for ordering/upgrade purposes.
+apiVersion: addons.stackhpc.com/v1alpha1
+kind: Manifests
+metadata:
+  name: {{ include "cluster-addons.componentName" (list . "cni-calico-monitoring-tier") }}
+  labels: {{ include "cluster-addons.componentLabels" (list . "cni-calico-monitoring-tier") | nindent 4 }}
+spec:
+  clusterName: {{ include "cluster-addons.clusterName" . }}
+  bootstrap: true
+  targetNamespace: {{ .Values.cni.calico.release.namespace }}
+  releaseName: cni-calico-monitoring-tier
+  manifestSources:
+    - template: |
+        # Allow prometheus to access calico's monitoring endpoints.
+        # https://github.com/projectcalico/calico/issues/13700
+        apiVersion: projectcalico.org/v3
+        kind: Tier
+        metadata:
+          name: cni-calico-monitoring
+        spec:
+          # The calico-system tier has order 100
+          order: 50
+          defaultAction: Pass
+---
 apiVersion: addons.stackhpc.com/v1alpha1
 kind: Manifests
 metadata:
@@ -246,6 +270,26 @@ spec:
             matchLabels:
               app.kubernetes.io/name: cni-calico-monitoring
               app.kubernetes.io/component: kube-controllers
+        ---
+        apiVersion: projectcalico.org/v3
+        kind: NetworkPolicy
+        metadata:
+          name: cni-calico-monitoring.kube-controllers
+          namespace: calico-system
+        spec:
+          tier: cni-calico-monitoring
+          selector: k8s-app == 'calico-kube-controllers'
+          types:
+            - Ingress
+          ingress:
+            - action: Allow
+              protocol: TCP
+              source:
+                namespaceSelector: projectcalico.org/name == '{{ .Values.monitoring.kubePrometheusStack.release.namespace }}'
+                selector: app.kubernetes.io/name == 'prometheus'
+              destination:
+                ports:
+                  - 9094
     # calico-node
     - template: |
         apiVersion: v1
