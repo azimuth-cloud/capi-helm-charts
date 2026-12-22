@@ -9,6 +9,12 @@ metadata:
     {{- include "cluster-addons.componentLabels" (list . "otel-operator") | nindent 4 }}
     addons.stackhpc.com/watch: ""
 stringData:
+  defaults: |
+    admissionWebhooks:
+      certManager:
+        enabled: false
+      autoGenerateCert:
+        enabled: true
   overrides: |
     {{- toYaml .Values.monitoring.otelOperator.release.values | nindent 4 }}
 ---
@@ -24,6 +30,9 @@ spec:
   targetNamespace: {{ .Values.monitoring.otelOperator.release.namespace }}
   releaseName: otel-operator
   valuesSources:
+    - secret:
+        name: {{ include "cluster-addons.componentName" (list . "otel-operator") }}-config
+        key: defaults
     - secret:
         name: {{ include "cluster-addons.componentName" (list . "otel-operator") }}-config
         key: overrides
