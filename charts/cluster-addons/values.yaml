@@ -499,6 +499,32 @@ monitoring:
     openstackAuthUrlTarget:
       enabled: true
 
+  otelOperator:
+    enabled: true
+    chart:
+      repo: https://open-telemetry.github.io/opentelemetry-helm-charts
+      name: opentelemetry-operator
+      version: 0.128.0
+    release:
+      namespace: opentelemetry
+      values: {}
+  otelCollector:
+    enabled: true
+    chart:
+      repo: https://open-telemetry.github.io/opentelemetry-helm-charts
+      name: opentelemetry-collector
+      version: 0.178.1
+    release:
+      namespace: opentelemetry
+      values: {}
+  tempo:
+    chart:
+      repo: https://grafana-community.github.io/helm-charts
+      name: tempo
+      version: 3.2.1
+    release:
+      namespace: monitoring-system
+      values: {}
 # Settings for node feature discovery
 # https://github.com/kubernetes-sigs/node-feature-discovery/tree/master/deployment/helm/node-feature-discovery
 nodeFeatureDiscovery:
