@@ -1236,7 +1236,7 @@ templated manifests should match snapshot:
       chart:
         name: kube-prometheus-stack
         repo: https://prometheus-community.github.io/helm-charts
-        version: 96.2.2
+        version: 96.10.0
       clusterName: RELEASE-NAME
       lifecycleHooks:
         postDelete:
