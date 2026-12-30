@@ -8,7 +8,7 @@ echo "Retrieving dependencies from $DEPENDENCIES_PATH"
 
 addon_provider="$(jq -r '.["addon-provider"]' "$DEPENDENCIES_PATH")"
 cluster_api="$(jq -r '.["cluster-api"]' "$DEPENDENCIES_PATH")"
-cluster_api_janitor_openstack="$(jq -r '.["cluster-api-janitor-openstack"]' "$DEPENDENCIES_PATH")"
+capi_janitor_openstack_go="$(jq -er '.["capi-janitor-openstack-go"]' "$DEPENDENCIES_PATH")"
 cluster_api_provider_openstack="$(jq -r '.["cluster-api-provider-openstack"]' "$DEPENDENCIES_PATH")"
 cert_manager="$(jq -r '.["cert-manager"]' "$DEPENDENCIES_PATH")"
 helm="$(jq -r '.["helm"]' "$DEPENDENCIES_PATH")"
@@ -58,9 +58,10 @@ helm upgrade cluster-api-addon-provider cluster-api-addon-provider \
   --wait \
   --timeout 10m
 
-helm upgrade cluster-api-janitor-openstack cluster-api-janitor-openstack \
-  --repo https://azimuth-cloud.github.io/cluster-api-janitor-openstack \
-  --version ${cluster_api_janitor_openstack} \
+# For existing Python Janitor installations, follow the migration guidance in CONTRIBUTING.md first.
+helm upgrade cluster-api-janitor-openstack \
+  oci://quay.io/azimuth/cluster-api-janitor-openstack-charts/cluster-api-janitor-openstack \
+  --version "$capi_janitor_openstack_go" \
   --namespace capi-janitor-system \
   --create-namespace \
   --install \
