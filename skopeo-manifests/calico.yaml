@@ -1,22 +1,16 @@
-docker.io:
-  images:
-    calico/apiserver:
-    - v3.31.5
-    calico/cni:
-    - v3.31.5
-    calico/csi:
-    - v3.31.5
-    calico/kube-controllers:
-    - v3.31.5
-    calico/node:
-    - v3.31.5
-    calico/node-driver-registrar:
-    - v3.31.5
-    calico/pod2daemon-flexvol:
-    - v3.31.5
-    calico/typha:
-    - v3.31.5
 quay.io:
   images:
     tigera/operator:
-    - v1.40.8
+    - v1.44.1
+    calico/calico:
+    - v3.33.1
+    calico/node:
+    - v3.33.1
+    calico/whisker:
+    - v3.33.1
+    calico/envoy-gateway:
+    - v3.33.1
+    calico/envoy-proxy:
+    - v3.33.1
+    calico/envoy-ratelimit:
+    - v3.33.1

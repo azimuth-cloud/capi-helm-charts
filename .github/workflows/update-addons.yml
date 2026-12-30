@@ -22,14 +22,13 @@ jobs:
             # Instead, we must list them here
             # This string is formatted with the chart version
             additional-images: |-
-              docker.io/calico/apiserver:{0}
-              docker.io/calico/cni:{0}
-              docker.io/calico/csi:{0}
-              docker.io/calico/kube-controllers:{0}
-              docker.io/calico/node-driver-registrar:{0}
-              docker.io/calico/node:{0}
-              docker.io/calico/pod2daemon-flexvol:{0}
-              docker.io/calico/typha:{0}
+              quay.io/tigera/operator:{0}
+              quay.io/calico/calico:{0}
+              quay.io/calico/node:{0}
+              quay.io/calico/whisker:{0}
+              quay.io/calico/envoy-gateway:{0}
+              quay.io/calico/envoy-proxy:{0}
+              quay.io/calico/envoy-ratelimit:{0}
 
           - key: cilium
             path: cni.cilium.chart
