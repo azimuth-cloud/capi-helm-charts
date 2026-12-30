@@ -1166,6 +1166,9 @@ templated manifests should match snapshot:
       name: RELEASE-NAME-kube-prometheus-stack-config
     stringData:
       defaults: |
+        crds:
+          upgradeJob:
+            enabled: true
         alertmanager:
           # Don't apply the namespace grouping by default
           config:
