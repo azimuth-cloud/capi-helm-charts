@@ -37,6 +37,9 @@ metadata:
     addons.stackhpc.com/watch: ""
 stringData:
   defaults: |
+    crds:
+      upgradeJob:
+        enabled: true
     alertmanager:
       # Don't apply the namespace grouping by default
       config:
