@@ -38,13 +38,13 @@ spec:
 apiVersion: addons.stackhpc.com/v1alpha1
 kind: Manifests
 metadata:
-  name: {{ include "cluster-addons.componentName" (list . "tempo-dashboards") }}
-  labels: {{ include "cluster-addons.componentLabels" (list . "tempo-dashboards") | nindent 4 }}
+  name: {{ include "cluster-addons.componentName" (list . "tempo-config") }}
+  labels: {{ include "cluster-addons.componentLabels" (list . "tempo-config") | nindent 4 }}
 spec:
   clusterName: {{ include "cluster-addons.clusterName" . }}
   bootstrap: true
   targetNamespace: {{ .Values.monitoring.tempo.release.namespace }}
-  releaseName: tempo-dashboards
+  releaseName: tempo-config
   manifestSources:
     - template: |
         apiVersion: v1
