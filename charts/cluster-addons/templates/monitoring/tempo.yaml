@@ -29,7 +29,7 @@ spec:
   bootstrap: true
   chart: {{ toYaml .Values.monitoring.tempo.chart | nindent 4 }}
   targetNamespace: {{ .Values.monitoring.tempo.release.namespace }}
-  releaseName: otel-operator
+  releaseName: tempo
   valuesSources:
     - secret:
         name: {{ include "cluster-addons.componentName" (list . "tempo") }}-config
