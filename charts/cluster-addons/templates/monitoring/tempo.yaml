@@ -60,7 +60,7 @@ spec:
               - name: Tempo
                 type: tempo
                 {{- with .Values.monitoring.tempo }}
-                url: http://{{ .chart.name }}.{{ .release.namespace }}:3100
+                url: http://{{ .chart.name }}.{{ .release.namespace }}:3200
                 {{- end }}
                 access: proxy
                 version: 1
