@@ -34,6 +34,28 @@ spec:
     - secret:
         name: {{ include "cluster-addons.componentName" (list . "otel-operator") }}-config
         key: overrides
+---
+apiVersion: addons.stackhpc.com/v1alpha1
+kind: Manifests
+metadata:
+  name: {{ include "cluster-addons.componentName" (list . "otel-instrumentation") }}
+  labels: {{ include "cluster-addons.componentLabels" (list . "otel-instrumentation") | nindent 4 }}
+spec:
+  clusterName: {{ include "cluster-addons.clusterName" . }}
+  bootstrap: true
+  targetNamespace: {{ .Values.monitoring.otelOperator.release.namespace }}
+  releaseName: otel-instrumentation
+  manifestSources:
+    - template: |
+        apiVersion: opentelemetry.io/v1alpha1
+        kind: Instrumentation
+        metadata:
+          name: python-instrumentation
+        spec:
+          exporter:
+            endpoint: http://otel-collector-opentelemetry-collector.{{ .Values.monitoring.otelOperator.release.namespace }}.svc.cluster.local:4318
+          python:
+            image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-python:latest
 {{- end }}
 {{- if .Values.monitoring.otelCollector.enabled }}
 ---
