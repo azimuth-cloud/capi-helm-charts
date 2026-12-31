@@ -56,6 +56,15 @@ spec:
             endpoint: http://otel-collector-opentelemetry-collector.{{ .Values.monitoring.otelOperator.release.namespace }}.svc.cluster.local:4318
           python:
             image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-python:latest
+          initContainerSecurityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
 {{- end }}
 {{- if .Values.monitoring.otelCollector.enabled }}
 ---
