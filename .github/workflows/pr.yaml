@@ -19,6 +19,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  publish_charts:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish-charts.yaml
+    secrets: inherit
+    with:
+      ref: ${{ github.event.pull_request.head.sha }}
+  
   # This job does nothing, but uses an environment that has protection in place
   # It is used as a guard to the rest of the workflow so that we can require approval
   # for all commits to a PR
@@ -88,15 +96,6 @@ jobs:
   ensure_capi_images:
     needs: [wait_for_approval]
     uses: ./.github/workflows/ensure-capi-images.yaml
-    secrets: inherit
-    with:
-      ref: ${{ github.event.pull_request.head.sha }}
-
-  publish_charts:
-    permissions:
-      contents: write
-    needs: [wait_for_approval]
-    uses: ./.github/workflows/publish-charts.yaml
     secrets: inherit
     with:
       ref: ${{ github.event.pull_request.head.sha }}
